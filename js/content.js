@@ -148,7 +148,7 @@ const STARS = {
   Aldebaran: [['about 65 years', 'environ 65 ans'], ['The orange eye of the Bull.', "L'œil orange du Taureau."]],
   Spica: [['about 250 years', 'environ 250 ans'], ['Two hot blue stars, so close that they go round each other in 4 days.', "Deux étoiles bleues très chaudes, si proches qu'elles se tournent autour en 4 jours."]],
   Antares: [['about 550 years', 'environ 550 ans'], ['Its name means “rival of Mars”, because both look red.', 'Son nom veut dire « rivale de Mars », car les deux sont rouges.']],
-  Pollux: [['34 years', '34 ans'], ['A giant star with a planet bigger than Jupiter.', 'Une étoile géante avec une planète plus grosse que Jupiter.']],
+  Pollux: [['34 years', '34 ans'], ['A giant star. It probably has a planet heavier than Jupiter.', 'Une étoile géante. Elle a sans doute une planète plus lourde que Jupiter.']],
   Castor: [['about 50 years', 'environ 50 ans'], ['Six stars dancing together! A telescope can show two of them.', 'Six étoiles qui dansent ensemble ! Un télescope peut en montrer deux.']],
   Deneb: [['perhaps 1,500 to 2,600 years', 'peut-être 1 500 à 2 600 ans'], ['One of the most powerful stars you can see with your eyes. Its distance is hard to measure.', "Une des étoiles les plus puissantes visibles à l'œil nu. Sa distance est difficile à mesurer."]],
   Regulus: [['79 years', '79 ans'], ['The heart of the Lion.', 'Le cœur du Lion.']],
