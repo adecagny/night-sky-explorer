@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <title>Night sky explorer</title>
-<meta name="claude:search" content="An interactive astronomy app in English and French. It shows a live star map for a chosen place and time, tours of thirteen worlds with turning globes and both Voyager probes, expert quizzes with points and ranks, and nightly telescope missions with a logbook. Dark petrol and coral look, made for a phone. Similar to a planetarium or sky map app.">
+<meta name="claude:search" content="An interactive astronomy app in English and French. It shows a live star map with optional constellation pictures for a chosen place and time, tours of thirteen worlds with turning globes and both Voyager probes, expert quizzes with points and ranks, and nightly telescope missions with a logbook. Dark petrol and coral look, made for a phone. Similar to a planetarium or sky map app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06252d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head><body>
 <header>
   <h1 data-t="title">Night sky explorer</h1>
@@ -25,6 +25,7 @@
       <button id="placeb" class="chip"></button>
       <button id="findb" class="chip" data-t="find">Find</button>
       <button id="linesb" class="chip" aria-pressed="true" data-t="lines">Lines</button>
+      <button id="artb" class="chip" aria-pressed="false" data-t="art">Pictures</button>
       <button id="pointb" class="chip" aria-pressed="false" data-t="point" hidden>Point phone</button>
     </div>
     <p id="skymsg" role="status"></p>
@@ -49,12 +50,13 @@
 </nav>
 <dialog id="sheet"></dialog>
 <script src="vendor/astronomy.browser.min.js"></script>
-<script src="js/content.js?v=3"></script>
-<script src="js/voyager.js?v=3"></script>
-<script src="js/core.js?v=3"></script>
-<script src="js/sky.js?v=3"></script>
-<script src="js/worlds.js?v=3"></script>
-<script src="js/quiz.js?v=3"></script>
-<script src="js/missions.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/content.js?v=4"></script>
+<script src="js/voyager.js?v=4"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/art.js?v=4"></script>
+<script src="js/sky.js?v=4"></script>
+<script src="js/worlds.js?v=4"></script>
+<script src="js/quiz.js?v=4"></script>
+<script src="js/missions.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body></html>

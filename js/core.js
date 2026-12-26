@@ -2,7 +2,7 @@
 const A = Astronomy, RAD = Math.PI / 180, $ = id => document.getElementById(id);
 const KEY = 'night-sky-explorer-v1', SOLO = window.top === window.self; // SOLO: opened as its own page, where GPS and motion are allowed
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const S = Object.assign({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null }, load());
+const S = Object.assign({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false }, load());
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } paintRank(); }
 const T = p => Array.isArray(p) ? p[S.lang] : UI[p][S.lang];

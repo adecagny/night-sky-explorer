@@ -32,6 +32,7 @@ nav button[aria-current=page]{color:var(--hot)}
 #v-sky{overflow:hidden;background:var(--deep)}
 #skyc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #skytop{position:absolute;top:10px;left:12px;right:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-right:12px}
+#skytop .chip{flex:none;padding:0 13px}
 #skytop::-webkit-scrollbar{display:none}
 #skymsg{position:absolute;top:62px;left:12px;right:12px;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none}
 #skybot{position:absolute;left:0;right:0;bottom:0;padding:0 12px 10px;display:grid;gap:8px;max-width:560px;margin:auto;pointer-events:none}

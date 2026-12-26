@@ -51,6 +51,7 @@ const Sky = (() => {
     // Milky Way
     for (const [v, n] of D.mv) { const p = P(toENU(rot, v)), r = (20 + n * 5) * sc / 330; if (!on(p, r)) continue; g.globalAlpha = (.05 + n * .022) * dim; g.drawImage(GLOW, p[0] - r, p[1] - r, r * 2, r * 2); }
     g.globalAlpha = 1;
+    if (S.art) { const eq = v => [0, 1, 2].map(i => { const e = toENU(rot, [+(i === 0), +(i === 1), +(i === 2)]); return e[0] * v[0] + e[1] * v[1] + e[2] * v[2]; }); Art.paint(g, w, h, { F: eq(F), R: eq(R), U: eq(U), s: 2 * sc, x: w / 2, y: h * mid }, .37 * dim, null, sel && sel.kind === 'con' ? Art.key(sel.id) : null); }
     // constellation lines
     g.lineCap = 'round';
     for (const k in D.cons) {
@@ -181,6 +182,10 @@ const Sky = (() => {
   $('dprev').onclick = () => setTime(new Date(+when - 864e5)); $('dnext').onclick = () => setTime(new Date(+when + 864e5));
   $('nowb').onclick = () => setTime(new Date(), true); $('tonightb').onclick = () => setTime(tonightDate());
   $('linesb').onclick = e => { lines = !lines; e.currentTarget.setAttribute('aria-pressed', lines); draw(); };
+  const paintArt = () => $('artb').setAttribute('aria-pressed', S.art);
+  function loadArt() { Art.load(req).then(req).catch(() => { S.art = false; save(); paintArt(); $('skymsg').textContent = T('artfail'); }); }
+  $('artb').onclick = () => { S.art = !S.art; save(); paintArt(); if (S.art) loadArt(); draw(); };
+  paintArt(); if (S.art) loadArt();
   $('pointb').onclick = () => pointing ? stopPoint() : startPoint();
   $('pointb').hidden = !(SOLO && matchMedia('(pointer:coarse)').matches);
   $('findb').onclick = () => {
@@ -208,5 +213,5 @@ const Sky = (() => {
     if (pend) goTo(...pend);
   }
   function goTo(o, date) { if (!D) { pend = [o, date]; return; } if (date) setTime(date); select(o, true); }
-  return { setData, open, draw, goTo, relabel() { words(); if (rot) update(); }, drawMoon, get data() { return D; }, conName, lightTime, _t: { cam, get objs() { return objs; }, setTime, enuAltAz, get hits() { return hits; } } };
+  return { setData, open, draw, redraw: req, goTo, relabel() { words(); if (rot) update(); }, drawMoon, get data() { return D; }, conName, lightTime, _t: { cam, get objs() { return objs; }, setTime, enuAltAz, get hits() { return hits; } } };
 })();

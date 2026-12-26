@@ -19,7 +19,7 @@ for f in sorted(L('stars.6')['features'], key=lambda f: f['properties']['mag']):
 cons = {}
 for f in L('constellations')['features']:
     p = f['properties']; x, y = f['geometry']['coordinates'][:2]
-    cons.setdefault(f['id'], dict(la=p['la'], en=p['en'].replace('\u2005', ' '), fr=p['fr'].replace('\u2005', ' '), r=int(p['rank']), c=[ra(x), round(y, 2)], l=[]))
+    cons.setdefault(f['id'], dict(la=p['la'].replace('Maior', 'Major').replace('\u2005', ' '), en=p['en'].replace('\u2005', ' '), fr=p['fr'].replace('\u2005', ' '), r=int(p['rank']), c=[ra(x), round(y, 2)], l=[]))
 for f in L('constellations.lines')['features']:
     if f['id'] in cons:
         cons[f['id']]['l'] += [[[ra(x), round(y, 3)] for x, y in s] for s in f['geometry']['coordinates']]

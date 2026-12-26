@@ -8,7 +8,7 @@ const UI = {
   gpsfail: ['GPS did not work. Choose a city instead.', "Le GPS n'a pas marché. Choisis une ville."],
   find: ['Find', 'Trouver'], findq: ['Star, planet or constellation', 'Étoile, planète ou constellation'], nothing: ['Nothing found', 'Rien trouvé'],
   now: ['Now', 'Direct'], tonight: ['Tonight', 'Ce soir'], prev: ['Day before', 'Jour précédent'], next: ['Day after', 'Jour suivant'],
-  lines: ['Lines', 'Lignes'], point: ['Point phone', 'Viser'], pointhelp: ['Hold your phone flat, then lift it to the sky.', 'Tiens ton téléphone à plat, puis lève-le vers le ciel.'],
+  lines: ['Lines', 'Lignes'], art: ['Pictures', 'Dessins'], artfail: ['The pictures could not be loaded on this device.', "Les dessins n'ont pas pu être chargés sur cet appareil."], point: ['Point phone', 'Viser'], pointhelp: ['Hold your phone flat, then lift it to the sky.', 'Tiens ton téléphone à plat, puis lève-le vers le ciel.'],
   pointfail: ['The motion sensor is not available here.', "Le capteur de mouvement n'est pas disponible ici."],
   day: ['The Sun is up, so you cannot see these stars. Tap Tonight.', 'Le Soleil est levé : ces étoiles sont invisibles. Touche Ce soir.'],
   dusk: ['The sky is not fully dark yet.', "Le ciel n'est pas encore tout à fait noir."],
@@ -46,7 +46,7 @@ const UI = {
   eyes: ['Eyes', 'Yeux'], binoculars: ['Binoculars', 'Jumelles'], telescope: ['Telescope', 'Télescope'],
   moonsnow: ['Its four big moons at that time', 'Ses quatre grandes lunes à cette heure-là'], flip: ['Many telescopes turn the picture upside down.', "Beaucoup de télescopes montrent l'image à l'envers."],
   lit: ['lit', 'éclairée'], rings: ['The rings are tilted by', 'Les anneaux sont inclinés de'],
-  sources: ['Star data: d3-celestial. Planet positions: Astronomy Engine. Times are for a flat horizon, so mountains can hide low objects.', 'Étoiles : d3-celestial. Positions des planètes : Astronomy Engine. Heures pour un horizon plat : les montagnes peuvent cacher les objets bas.']
+  sources: ['Star data: d3-celestial. Constellation pictures: Johan Meuris, from Stellarium (Free Art License). Planet positions: Astronomy Engine. Times are for a flat horizon, so mountains can hide low objects.', 'Étoiles : d3-celestial. Dessins des constellations : Johan Meuris, pour Stellarium (Licence Art Libre). Positions des planètes : Astronomy Engine. Heures pour un horizon plat : les montagnes peuvent cacher les objets bas.']
 };
 const DIRS = [['North', 'Nord'], ['North-East', 'Nord-Est'], ['East', 'Est'], ['South-East', 'Sud-Est'], ['South', 'Sud'], ['South-West', 'Sud-Ouest'], ['West', 'Ouest'], ['North-West', 'Nord-Ouest']];
 const CARD = [['N', 'N'], ['NE', 'NE'], ['E', 'E'], ['SE', 'SE'], ['S', 'S'], ['SW', 'SO'], ['W', 'O'], ['NW', 'NO']];

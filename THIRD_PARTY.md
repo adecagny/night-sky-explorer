@@ -35,3 +35,10 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
+
+## Constellation pictures (data/art.json)
+
+Artist: Johan Meuris (Jomejome), http://www.johanmeuris.eu/, for Stellarium.
+Licence: Free Art License, https://artlibre.org/licence/lal/en/
+Originals: https://github.com/Stellarium/stellarium/tree/master/skycultures/modern
+Changes: converted to greyscale WebP; the app tints them and shows them see-through. The pictures in this repo stay under the Free Art License.

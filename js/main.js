@@ -15,6 +15,6 @@ function setLang(l) {
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (b.dataset.v !== view) { show(b.dataset.v); $('v-' + view).scrollTop = 0; } });
 $('lang-en').onclick = () => setLang(0); $('lang-fr').onclick = () => setLang(1); $('rank').onclick = () => show('quiz');
 show('sky'); setLang(S.lang);
-fetch('data/sky.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { Sky.setData(d); Worlds.setEarth(d.earth); $('load').hidden = true; Sky.open(); if (view === 'quiz') Quiz.render(); }).catch(e => { console.error(e); $('load').dataset.t = 'loadfail'; $('load').textContent = T('loadfail'); });
+fetch('data/sky.json?v=4').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { Sky.setData(d); Worlds.setEarth(d.earth); $('load').hidden = true; Sky.open(); if (view === 'quiz') Quiz.render(); }).catch(e => { console.error(e); $('load').dataset.t = 'loadfail'; $('load').textContent = T('loadfail'); });
 if (document.fonts) document.fonts.ready.then(() => Sky.draw());
 if (SOLO && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
