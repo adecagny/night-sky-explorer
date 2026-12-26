@@ -121,7 +121,7 @@ const Sky = (() => {
   function selVec() { if (sel.kind === 'star') return sel.s.v; if (sel.kind === 'con') return D.cons[sel.id].v; const o = objs.find(o => o.id === sel.id) || null; if (o) return o.eq; const m = MISSIONS.find(m => m.id === sel.id); return m && m.r ? vec(...m.r) : null; }
   function riseSet() {
     const o = observer(), t = A.MakeTime(when); let up, dn;
-    if (sel.kind === 'body') { up = A.SearchRiseSet(sel.id, o, 1, t, 1); dn = A.SearchRiseSet(sel.id, o, -1, t, 1); up = up && up.date; dn = dn && dn.date; }
+    if (sel.kind === 'body') { up = A.SearchRiseSet(sel.id, o, 1, t, altaz(sel.id, t, o).altitude > -.3 ? -1.1 : 1.1); /* already up: show when it rose, not tomorrow's rise */ dn = A.SearchRiseSet(sel.id, o, -1, t, 1); up = up && up.date; dn = dn && dn.date; }
     else { // fixed objects: step through one day
       const v = selVec(); let last = null;
       for (let m = 0; m <= 1440; m += 5) { const d = new Date(+when + m * 6e4), z = toENU(horMatrix(d), v)[2] > -.0099; if (last !== null && z !== last) z ? up = up || d : dn = dn || d; last = z; }
