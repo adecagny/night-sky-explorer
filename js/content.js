@@ -19,6 +19,10 @@ const UI = {
   lightleft: ['Its light left', 'Sa lumière est partie il y a'], ago: ['ago', ''],
   constellation: ['Constellation', 'Constellation'], star: ['Star', 'Étoile'], planet: ['Planet', 'Planète'],
   orbitnote: ['Real positions. Distances are squeezed to fit.', 'Positions réelles. Les distances sont réduites.'],
+  date: ['Choose a date', 'Choisir une date'], follow: ['Follow the Voyagers', 'Suivre les Voyager'], seetrip: ['See its journey', 'Voir son voyage'],
+  slow: ['1 month / s', '1 mois / s'], fast: ['1 year / s', '1 an / s'], speed: ['Speed', 'Vitesse'],
+  notyet: ['still on Earth', 'encore sur Terre'], fromsun: ['from the Sun', 'du Soleil'], trip: ['Journey date', 'Date du voyage'],
+  tripnote: ['Real paths, seen from above. The map zooms out as they go.', 'Vraies trajectoires, vues du dessus. La carte dézoome au fil du voyage.'],
   play: ['Play', 'Lancer'], pause: ['Pause', 'Pause'], today: ['Today', "Aujourd'hui"],
   width: ['Width', 'Diamètre'], dayl: ['One day', 'Un jour'], year: ['One year', 'Une année'], temp: ['Temperature', 'Température'], moons: ['Known moons', 'Lunes connues'],
   light: ['Light from here to Earth, today', "Trajet de la lumière jusqu'à la Terre, aujourd'hui"],
@@ -104,6 +108,22 @@ const WORLDS = [
     ['It left Earth 16 days before Voyager 1. But Voyager 1 took a faster path and overtook it.', 'Elle a quitté la Terre 16 jours avant Voyager 1. Mais Voyager 1 a pris une route plus rapide et l’a dépassée.'],
     ['At Uranus, it found 10 new moons and 2 new rings.', "Autour d'Uranus, elle a découvert 10 nouvelles lunes et 2 nouveaux anneaux."],
     ['It flies south, towards the constellation Pavo, the Peacock. From France, it is always below the horizon.', "Elle vole vers le sud, vers la constellation du Paon. Depuis la France, elle est toujours sous l'horizon."]] }
+];
+
+// Voyager milestones: [date, probe, short name, sentence]
+const TRIP = [
+  ['1977-08-20', 2, ['Launch 2', 'Départ 2'], ['Voyager 2 leaves Earth first.', 'Voyager 2 quitte la Terre en premier.']],
+  ['1977-09-05', 1, ['Launch 1', 'Départ 1'], ['Voyager 1 leaves 16 days later, on a faster path.', 'Voyager 1 part 16 jours plus tard, sur une route plus rapide.']],
+  ['1979-03-05', 1, ['Jupiter', 'Jupiter'], ['Voyager 1 flies past Jupiter.', 'Voyager 1 survole Jupiter.']],
+  ['1979-07-09', 2, ['Jupiter', 'Jupiter'], ['Voyager 2 flies past Jupiter.', 'Voyager 2 survole Jupiter.']],
+  ['1980-11-12', 1, ['Saturn', 'Saturne'], ["Voyager 1 passes Saturn. Its gravity bends the path up, out of the planets' plane.", 'Voyager 1 passe près de Saturne. Sa gravité dévie la sonde vers le haut, hors du plan des planètes.']],
+  ['1981-08-26', 2, ['Saturn', 'Saturne'], ['Voyager 2 uses Saturn to turn towards Uranus.', 'Voyager 2 utilise Saturne pour tourner vers Uranus.']],
+  ['1986-01-24', 2, ['Uranus', 'Uranus'], ['Voyager 2 is the first visitor to Uranus.', 'Voyager 2 est la première visiteuse d’Uranus.']],
+  ['1989-08-25', 2, ['Neptune', 'Neptune'], ['Voyager 2 is the first visitor to Neptune, then turns south.', 'Voyager 2 est la première visiteuse de Neptune, puis part vers le sud.']],
+  ['1990-02-14', 1, ['Pale Blue Dot', 'Point bleu pâle'], ['Voyager 1 looks back and photographs Earth as a tiny dot.', 'Voyager 1 se retourne et photographie la Terre : un tout petit point.']],
+  ['2012-08-25', 1, ['Interstellar 1', 'Interstellaire 1'], ['Voyager 1 enters interstellar space.', "Voyager 1 entre dans l'espace interstellaire."]],
+  ['2018-11-05', 2, ['Interstellar 2', 'Interstellaire 2'], ['Voyager 2 enters interstellar space.', "Voyager 2 entre dans l'espace interstellaire."]],
+  ['2026-11-18', 1, ['One light-day', 'Un jour-lumière'], ['Voyager 1 is one light-day from Earth.', 'Voyager 1 est à un jour-lumière de la Terre.']]
 ];
 
 // Extra stories for bright stars: [light-years as text, story]

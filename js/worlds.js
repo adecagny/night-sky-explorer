@@ -1,6 +1,6 @@
 // Solar system: live orbit map, turning globes, facts and small experiments.
 const Worlds = (() => {
-  const root = $('v-worlds'); let cur = 'Saturn', date = new Date(), playing = false, spin = 0, last = 0, spots = [], earth = null, built = false;
+  const root = $('v-worlds'); let cur = 'Saturn', date = new Date(), playing = false, spin = 0, last = 0, spots = [], earth = null, built = false, trip = false, fast = false;
   const W = id => WORLDS.find(w => w.id === id), RING = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
   const TILT = { Sun: 7, Mercury: 0, Venus: 3, Earth: 23, Moon: 7, Mars: 25, Jupiter: 3, Saturn: 27, Uranus: 98, Neptune: 28, Pluto: 60 };
 
@@ -74,20 +74,44 @@ const Worlds = (() => {
 
   // ---- orbit map
   const squeeze = au => Math.pow(au / 40, .42);
+  const DAY = 864e5, LAUNCH = Date.UTC(1977, 7, 20), PCOL = { 'Voyager 1': '#ff7a5c', 'Voyager 2': '#7fdcd2' }, day0 = s => +new Date(s + 'T12:00:00Z');
+  // Probe position [x, y, z] in AU at a time, or null before launch
+  function probeAt(id, ms) { const V = VOYAGE[id], d = (ms - LAUNCH) / DAY; if (d < V[0][0] - .5) return null; let i = V.findIndex(q => q[0] > d) - 1; if (i < 0) i = d < V[0][0] ? 0 : V.length - 2; const a = V[i], b = V[i + 1], f = Math.max(0, (d - a[0]) / (b[0] - a[0])); return [1, 2, 3].map(n => a[n] + (b[n] - a[n]) * f); }
+  const flat = p => { const d = Math.hypot(...p), k = squeeze(d) / d; return [p[0] * k, p[1] * k]; };
+  function zoomOut() { if (!trip) return 1; return Math.max(1, ...Object.keys(VOYAGE).map(id => { const p = probeAt(id, +date); return p ? Math.hypot(...flat(p)) * 1.1 : 1; })); }
+  function probes(g, cx, cy, R, boxes) {
+    for (const id of Object.keys(VOYAGE)) {
+      const p = probeAt(id, +date); if (!p) continue; const d = (+date - LAUNCH) / DAY, X = q => cx + q[0] * R, Y = q => cy - q[1] * R * .8, V = VOYAGE[id];
+      g.strokeStyle = PCOL[id]; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); let q = flat(V[0].slice(1)); g.moveTo(X(q), Y(q)); for (const v of V) { if (v[0] >= d) break; q = flat(v.slice(1)); g.lineTo(X(q), Y(q)); } q = flat(p); const x = X(q), y = Y(q); g.lineTo(x, y); g.stroke();
+      g.fillStyle = '#06252d'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = PCOL[id]; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = '#06252d'; g.font = '700 10px "Atkinson Hyperlegible",sans-serif'; g.textAlign = 'center'; g.fillText(id.slice(-1), x, y + 3.5);
+      spots.push([id, x, y]); boxes.push([x - 9, y - 9, x + 9, y + 9]);
+    }
+  }
   function orbits() {
-    const c = $('orbits'); if (!c) return; const [g, w, h] = fit(c), cx = w / 2, cy = h / 2, R = Math.min(w / 2 - 14, (h / 2 - 12) / .8); g.clearRect(0, 0, w, h); spots = [];
+    const c = $('orbits'); if (!c) return; const [g, w, h] = fit(c), cx = w / 2, cy = h / 2, R = Math.min(w / 2 - 14, (h / 2 - 12) / .8) / zoomOut(); g.clearRect(0, 0, w, h); spots = [];
     const t = A.MakeTime(date), ecl = A.Rotation_EQJ_ECL();
-    RING.forEach(id => { g.strokeStyle = id === cur ? '#ff7a5c' : '#1f5562'; g.lineWidth = id === cur ? 2 : 1.2; g.beginPath(); for (let a = 0; a <= 72; a++) { const y = ORB[id][a], x = cx + y[0] * R, z = cy - y[1] * R * .8; a ? g.lineTo(x, z) : g.moveTo(x, z); } g.stroke(); });
+    RING.forEach(id => { const hot = id === cur && !trip; g.strokeStyle = hot ? '#ff7a5c' : trip ? '#2a6675' : '#1f5562'; g.lineWidth = hot ? 2 : 1.2; g.beginPath(); for (let a = 0; a <= 72; a++) { const y = ORB[id][a], x = cx + y[0] * R, z = cy - y[1] * R * .8; a ? g.lineTo(x, z) : g.moveTo(x, z); } g.stroke(); });
     const q = g.createRadialGradient(cx, cy, 1, cx, cy, 24); q.addColorStop(0, '#fff0b0'); q.addColorStop(.35, '#ffc24a'); q.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = q; g.fillRect(cx - 24, cy - 24, 48, 48); spots.push(['Sun', cx, cy]);
-    g.textAlign = 'center'; const boxes = [];
+    const boxes = []; if (trip) probes(g, cx, cy, R, boxes); g.textAlign = 'center'; const small = zoomOut() > 1.25;
     RING.forEach(id => {
       const v = A.RotateVector(ecl, A.HelioVector(id, t)), d = Math.hypot(v.x, v.y, v.z), k = squeeze(d) / d, x = cx + v.x * k * R, y = cy - v.y * k * R * .8, r = { Jupiter: 10, Saturn: 8.5, Uranus: 6.5, Neptune: 6.5, Earth: 5, Venus: 5, Mars: 4 }[id] || 3.2;
       g.fillStyle = W(id).c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (id === 'Saturn') { g.strokeStyle = W(id).c; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 15, 4.5, -.35, 0, 7); g.stroke(); }
-      if (id === cur) { g.strokeStyle = '#ff7a5c'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.stroke(); }
-      spots.push([id, x, y]); g.font = '700 14px "Atkinson Hyperlegible",sans-serif'; const tw = g.measureText(T(W(id).n)).width / 2; let ly = y + r + 15; let b = [x - tw, ly - 12, x + tw, ly + 3]; if (boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) { ly = y - r - 8; b = [x - tw, ly - 12, x + tw, ly + 3]; } boxes.push(b); g.fillStyle = id === cur ? '#fff4df' : '#a9ccd0'; g.fillText(T(W(id).n), Math.max(tw + 2, Math.min(w - tw - 2, x)), ly);
+      if (id === cur && !trip) { g.strokeStyle = '#ff7a5c'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 7, 0, 7); g.stroke(); }
+      spots.push([id, x, y]); if (trip && (small ? ['Mercury', 'Venus', 'Earth', 'Mars'] : ['Mercury', 'Venus', 'Mars']).includes(id)) return; g.font = '700 14px "Atkinson Hyperlegible",sans-serif'; const tw = g.measureText(T(W(id).n)).width / 2; let ly = y + r + 15; let b = [x - tw, ly - 12, x + tw, ly + 3]; if (boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) { ly = y - r - 8; b = [x - tw, ly - 12, x + tw, ly + 3]; } boxes.push(b); g.fillStyle = id === cur && !trip ? '#fff4df' : '#a9ccd0'; g.fillText(T(W(id).n), Math.max(tw + 2, Math.min(w - tw - 2, x)), ly);
     });
-    $('odate').textContent = fmt(date, { day: 'numeric', month: 'short', year: 'numeric' });
+    if (trip) probes(g, cx, cy, R, []);
+    paintDate();
   }
+  const iso = d => d.toISOString().slice(0, 10), clampDate = ms => Math.max(Date.UTC(1900, 0, 1), Math.min(Date.UTC(2100, 11, 31), ms));
+  function paintDate() {
+    const i = $('odate'); if (document.activeElement !== i || playing) i.value = iso(date);
+    if (!trip) return; $('oslide').value = Math.round((+date - LAUNCH) / DAY); $('oslide').setAttribute('aria-valuetext', fmt(date, { day: 'numeric', month: 'long', year: 'numeric' }));
+    let n = -1; TRIP.forEach((e, k) => { if (+date >= day0(e[0]) - DAY / 2) n = k; });
+    if ($('ofacts').dataset.n !== n + '|' + S.lang) { $('ofacts').dataset.n = n + '|' + S.lang; $('omsg').textContent = n < 0 ? '' : `${fmt(new Date(day0(TRIP[n][0])), { day: 'numeric', month: 'long', year: 'numeric' })}. ${T(TRIP[n][3])}`; root.querySelectorAll('[data-e]').forEach((b, k) => { b.setAttribute('aria-pressed', k === n); if (k === n) { const p = $('oevents'); p.scrollLeft = b.offsetLeft - p.offsetLeft - p.clientWidth / 2 + b.clientWidth / 2; } }); }
+    for (const id of Object.keys(VOYAGE)) { const p = probeAt(id, +date), km = p && Math.hypot(...p) * 149.5978707; $('od' + id.slice(-1)).textContent = !p ? T('notyet') : `${km < 1000 ? nf(km) + ' ' + T(['million km', 'millions de km']) : nf(km / 1000, 1) + ' ' + T(['billion km', km < 2000 ? 'milliard de km' : 'milliards de km'])} ${T('fromsun')}`; }
+  }
+  function setDate(ms, stop = true) { date = new Date(clampDate(ms)); if (stop && playing) { playing = false; label(); } orbits(); }
+  function setTrip(on) { trip = on; playing = false; if (on && (+date < LAUNCH || +date > Date.now() - DAY)) date = new Date(day0('1977-09-05')); else if (!on) date = new Date(); const y = root.scrollTop; render(); root.scrollTop = on ? 0 : y; }
   const ORB = {};
   function buildOrbits() { const ecl = A.Rotation_EQJ_ECL(), t0 = A.MakeTime(new Date()); RING.forEach(id => { const P = W(id).y * 365.25; ORB[id] = []; for (let a = 0; a <= 72; a++) { const v = A.RotateVector(ecl, A.HelioVector(id, t0.AddDays(P * (a / 72 - (P > 4e4 ? .5 : 0))))), d = Math.hypot(v.x, v.y, v.z), k = squeeze(d) / d; ORB[id].push([v.x * k, v.y * k]); } }); }
 
@@ -95,13 +119,18 @@ const Worlds = (() => {
   function distNow(id) { if (W(id).lt) return T(W(id).lt); if (id === 'Earth') return ''; return Sky.lightTime(A.Equator(id, A.MakeTime(new Date()), observer(), false, true).dist); }
   function render() {
     if (!built) { buildOrbits(); built = true; }
-    root.innerHTML = `<div class="wrap"><canvas id="orbits"></canvas><div class="row orow"><button class="chip" id="oplay"></button><output id="odate" class="num"></output><button class="chip" id="otoday">${T('today')}</button></div><p class="soft small" style="text-align:center;margin-top:4px">${T('orbitnote')}</p>
+    root.innerHTML = `<div class="wrap"><canvas id="orbits"></canvas><div class="row orow"><button class="chip" id="oplay"></button><input type="date" id="odate" min="1900-01-01" max="2100-12-31" aria-label="${T('date')}"><button class="chip" id="otoday">${T('today')}</button></div>
+    <div class="row orow" style="margin-top:8px"><button class="chip" id="otrip" aria-pressed="${trip}">${T('follow')}</button>${trip ? '' : `<button class="chip" id="ospeed" aria-label="${T('speed')}"></button>`}</div>
+    ${trip ? `<div id="ofacts"><input type="range" id="oslide" min="0" max="${Math.floor((Date.now() - LAUNCH) / DAY)}" aria-label="${T('trip')}"><div id="oevents">${TRIP.map((e, i) => `<button class="chip" data-e="${i}"><i style="background:${PCOL['Voyager ' + e[1]]}"></i>${T(e[2])}</button>`).join('')}</div><p id="omsg" role="status"></p>${[1, 2].map(n => `<p class="small"><i style="background:${PCOL['Voyager ' + n]}"></i><b>Voyager ${n}</b> <span id="od${n}"></span></p>`).join('')}</div>` : ''}<p class="soft small" style="text-align:center;margin-top:6px">${T(trip ? 'tripnote' : 'orbitnote')}</p>
     <div id="picker">${WORLDS.map(w => `<button data-w="${w.id}"><i style="background:${w.c}"></i>${T(w.n)}</button>`).join('')}</div><div id="world"></div></div>`;
-    $('oplay').onclick = () => { playing = !playing; label(); }; $('otoday').onclick = () => { date = new Date(); playing = false; label(); orbits(); };
+    $('oplay').onclick = () => { if (!playing && trip && +date > Date.now() - DAY * 2) date = new Date(LAUNCH); playing = !playing; label(); }; $('otoday').onclick = () => setDate(Date.now());
+    $('odate').onchange = e => { const v = Date.parse(e.target.value + 'T12:00:00Z'); if (!isNaN(v)) setDate(v); e.target.blur(); paintDate(); };
+    $('otrip').onclick = () => setTrip(!trip); if ($('ospeed')) $('ospeed').onclick = () => { fast = !fast; label(); };
+    if (trip) { $('oslide').oninput = e => setDate(LAUNCH + e.target.value * DAY); root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => setDate(day0(TRIP[b.dataset.e][0]))); }
     $('orbits').onclick = e => { const b = $('orbits').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, s = spots.map(s => [s[0], Math.hypot(s[1] - x, s[2] - y)]).sort((a, b) => a[1] - b[1])[0]; if (s && s[1] < 34) pick(s[0], false); };
     root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => pick(b.dataset.w, false)); label(); pick(cur, false);
   }
-  const label = () => { if ($('oplay')) $('oplay').textContent = T(playing ? 'pause' : 'play'); };
+  const label = () => { if ($('oplay')) $('oplay').textContent = T(playing ? 'pause' : 'play'); if ($('ospeed')) $('ospeed').textContent = T(fast ? 'fast' : 'slow'); };
   function pick(id, scroll = true) {
     cur = id; const w = W(id); if (!$('world')) return; root.querySelectorAll('[data-w]').forEach(b => { const o = b.dataset.w === id; b.setAttribute('aria-pressed', o); if (o) { const p = $('picker'); p.scrollLeft = b.offsetLeft - p.offsetLeft - p.clientWidth / 2 + b.clientWidth / 2; } });
     if (!S.worlds.includes(id)) { S.worlds.push(id); gain(5); if (S.worlds.length === WORLDS.length) badge('tour'); }
@@ -109,19 +138,21 @@ const Worlds = (() => {
     const yr = w.y && id !== 'Moon' ? (w.y < 2 ? `${nf(w.y * 365.25)} ${T(['days', 'jours'])}` : `${nf(w.y, w.y < 100 ? 1 : 0)} ${T(['Earth years', 'années terrestres'])}`) : '';
     $('world').innerHTML = `<div class="hero"><canvas id="globe" role="img" aria-label="${T(w.n)}"></canvas><h2>${T(w.n)}</h2></div>
     <dl>${row('width', w.w && nf(w.w) + ' km')}${row('dayl', w.day && T(w.day))}${row('year', yr)}${row('temp', w.temp && T(w.temp))}${row('moons', w.m !== undefined && w.m !== null ? String(w.m) : '')}${row('launch', w.launch && T(w.launch))}${row('visits', w.visits && w.visits.map(v => `${wname(v[0])} ${v[1]}`).join('<br>'))}${row('inter', w.inter)}${row('far', w.far && T(w.far))}${row('light', distNow(id))}</dl>
-    <h3>${T('facts')}</h3><ul class="facts">${w.f.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
+    ${w.probe && !trip ? `<button class="big" id="wtrip" style="margin-top:18px">${T('seetrip')}</button>` : ''}<h3>${T('facts')}</h3><ul class="facts">${w.f.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
     ${w.g && id !== 'Earth' ? `<div class="toy"><div><p>${T('jump')}</p><p class="num">${w.g < .1 ? nf(.3 / w.g, 1) + ' m' : .3 / w.g >= 1 ? nf(.3 / w.g, 1) + ' m' : nf(30 / w.g) + ' cm'}</p></div>${id !== 'Moon' ? `<div><p>${T('age')}</p><div class="step"><button id="am" aria-label="−">−</button><output id="av"></output><button id="ap" aria-label="+">+</button></div></div><div><p>${T('agethere')}</p><p class="num" id="at"></p></div>` : ''}</div>` : ''}
     ${w.w && id !== 'Earth' ? `<h3>${T('size')}</h3><canvas id="sizec"></canvas>` : ''}<p class="soft small" style="margin-top:18px">${T('drawn')}</p>`;
+    if ($('wtrip')) $('wtrip').onclick = () => setTrip(true);
     if ($('av')) { const a = () => { $('av').textContent = S.age; const v = S.age / w.y; $('at').textContent = `${nf(v, v < 1 ? 2 : 1)} ${T('years')}`; }; $('am').onclick = () => { S.age = Math.max(1, S.age - 1); save(); a(); }; $('ap').onclick = () => { S.age = Math.min(110, S.age + 1); save(); a(); }; a(); }
     orbits(); globe(); size(w); if (scroll) $('world').scrollIntoView();
   }
   function size(w) { const c = $('sizec'); if (!c) return; const [g, W0, H0] = fit(c), big = Math.max(w.w, 12756), k = Math.min(H0 - 26, W0 * .6) / big, a = w.w * k / 2, b = Math.max(1.2, 12756 * k / 2), x = 8 + a, y = H0 / 2 - 8; g.fillStyle = w.c; g.beginPath(); g.arc(x, y, Math.max(1.2, a), 0, 7); g.fill(); const ex = Math.max(x + a + b + 26, x + a + 50); g.fillStyle = '#4aa6c9'; g.beginPath(); g.arc(ex, y, b, 0, 7); g.fill(); g.fillStyle = '#fff4df'; g.font = '700 14px "Atkinson Hyperlegible",sans-serif'; g.textAlign = 'center'; const nw = g.measureText(T(w.n)).width / 2; g.fillText(T(w.n), Math.max(x, nw + 2), H0 - 4); g.fillText(wname('Earth'), ex, H0 - 4); }
   function frame(t) {
     requestAnimationFrame(frame); if (root.hidden || document.hidden || t - last < 40) return; const dt = Math.min(.1, (t - last) / 1000); last = t;
-    if (playing) { date = new Date(+date + dt * 864e5 * 30); orbits(); }
+    if (playing) { // the Voyager trip runs slowly through the planet visits, then faster
+      const v = trip ? (+date < Date.UTC(1990, 2, 1) ? 180 : 1460) : fast ? 365 : 30; let ms = +date + dt * DAY * v; if (trip && ms >= Date.now()) { ms = Date.now(); playing = false; label(); } if (ms >= Date.UTC(2100, 11, 31)) { playing = false; label(); } date = new Date(clampDate(ms)); orbits(); }
     if (!CALM && $('globe') && !W(cur).probe) { const b = $('globe').getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) { spin += dt * .22 * (cur === 'Venus' || cur === 'Uranus' ? -1 : 1) * -1; globe(); } }
   }
   requestAnimationFrame(frame);
   new ResizeObserver(() => { if (!root.hidden && $('orbits')) { orbits(); globe(); size(W(cur)); } }).observe(root);
-  return { render, pick, setEarth(e) { earth = e; }, sphere };
+  return { render, pick, probeAt, setEarth(e) { earth = e; }, sphere };
 })();
