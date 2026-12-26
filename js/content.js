@@ -61,6 +61,7 @@ const CARD = [['N', 'N'], ['NE', 'NE'], ['E', 'E'], ['SE', 'SE'], ['S', 'S'], ['
 const CITIES = [['Grenoble', 45.188, 5.724, 'Europe/Paris'], ['Paris', 48.857, 2.352, 'Europe/Paris'], ['Lyon', 45.764, 4.836, 'Europe/Paris'], ['Marseille', 43.296, 5.37, 'Europe/Paris'], ['Toulouse', 43.605, 1.444, 'Europe/Paris'], ['Nice', 43.71, 7.262, 'Europe/Paris'], ['Bordeaux', 44.838, -0.579, 'Europe/Paris'], ['Nantes', 47.218, -1.554, 'Europe/Paris'], ['Lille', 50.629, 3.057, 'Europe/Paris'], ['Strasbourg', 48.573, 7.752, 'Europe/Paris'], ['London', 51.507, -0.128, 'Europe/London'], ['New York', 40.713, -74.006, 'America/New_York'], ['Tokyo', 35.677, 139.65, 'Asia/Tokyo'], ['Sydney', -33.869, 151.209, 'Australia/Sydney']];
 
 // w = width in km, g = gravity compared with Earth, y = year in Earth years
+// g = gravity compared to Earth at the equator, spin included (NASA Planetary Fact Sheet, Nov 2026)
 const WORLDS = [
   { id: 'Sun', n: ['Sun', 'Soleil'], w: 1392700, c: '#ffc24a', day: ['about 25 days (equator)', 'environ 25 jours (équateur)'], temp: ['5,500 °C on the surface', '5 500 °C en surface'], f: [
     ['The Sun holds 99.8% of all the mass in the solar system.', 'Le Soleil contient 99,8 % de toute la masse du système solaire.'],
@@ -78,7 +79,7 @@ const WORLDS = [
     ["Earth's centre is about as hot as the surface of the Sun.", 'Le centre de la Terre est à peu près aussi chaud que la surface du Soleil.'],
     ['Earth is a little fat at the equator, so a volcano in Ecuador, Chimborazo, is farther from the centre than Everest.', "La Terre est un peu renflée à l'équateur : le volcan Chimborazo, en Équateur, est plus loin du centre que l'Everest."],
     ['Seen from Mars, Earth is just a bright point of light.', "Vue de Mars, la Terre n'est qu'un point brillant."]] },
-  { id: 'Moon', n: ['Moon', 'Lune'], w: 3475, c: '#d8d6cd', g: .165, y: 1, day: ['29.5 Earth days', '29,5 jours terrestres'], temp: ['−170 to 120 °C', '−170 à 120 °C'], f: [
+  { id: 'Moon', n: ['Moon', 'Lune'], w: 3475, c: '#d8d6cd', g: .165, y: 1, day: ['29.5 Earth days', '29,5 jours terrestres'], temp: ['−173 to 127 °C', '−173 à 127 °C'], f: [
     ['The Moon moves away from us by 3.8 cm every year.', "La Lune s'éloigne de nous de 3,8 cm chaque année."],
     ['It is about 400 times smaller than the Sun, but about 400 times closer. That is why total eclipses work.', "Elle est environ 400 fois plus petite que le Soleil, mais environ 400 fois plus proche. C'est pour cela qu'il y a des éclipses totales."],
     ['We always see the same side, because it spins once per orbit.', 'On voit toujours la même face, car elle fait un tour sur elle-même par orbite.']] },
@@ -86,19 +87,19 @@ const WORLDS = [
     ['Sunsets on Mars are blue.', 'Les couchers de Soleil sur Mars sont bleus.'],
     ['Olympus Mons is the tallest volcano we know: more than twice as high as Everest.', "Olympus Mons est le plus haut volcan connu : plus de deux fois l'Everest."],
     ['Its moon Phobos is slowly falling. In about 50 million years it may break into a ring.', 'Sa lune Phobos tombe lentement. Dans environ 50 millions d’années, elle pourrait former un anneau.']] },
-  { id: 'Jupiter', n: ['Jupiter', 'Jupiter'], w: 142984, c: '#dcae82', g: 2.53, y: 11.86, m: 115, day: ['9 h 56 min', '9 h 56 min'], temp: ['about −110 °C in the clouds', 'environ −110 °C dans les nuages'], f: [
+  { id: 'Jupiter', n: ['Jupiter', 'Jupiter'], w: 142984, c: '#dcae82', g: 2.36, y: 11.86, m: 115, day: ['9 h 56 min', '9 h 56 min'], temp: ['about −110 °C in the clouds', 'environ −110 °C dans les nuages'], f: [
     ['Jupiter has more than twice the mass of all the other planets together.', 'Jupiter a plus de deux fois la masse de toutes les autres planètes réunies.'],
     ['Its Great Red Spot is a storm wider than Earth.', 'Sa Grande Tache rouge est une tempête plus large que la Terre.'],
     ['Voyager 1 found erupting volcanoes on its moon Io: the first ones seen beyond Earth.', "Voyager 1 a découvert des volcans en éruption sur sa lune Io : les premiers vus ailleurs que sur Terre."]] },
-  { id: 'Saturn', n: ['Saturn', 'Saturne'], w: 120536, c: '#e6cd97', g: 1.06, y: 29.45, m: 293, day: ['about 10 h 40 min', 'environ 10 h 40 min'], temp: ['about −140 °C in the clouds', 'environ −140 °C dans les nuages'], f: [
+  { id: 'Saturn', n: ['Saturn', 'Saturne'], w: 120536, c: '#e6cd97', g: .92, y: 29.45, m: 293, day: ['about 10 h 40 min', 'environ 10 h 40 min'], temp: ['about −140 °C in the clouds', 'environ −140 °C dans les nuages'], f: [
     ['Saturn is less dense than water. It would float, if you had a big enough bath!', "Saturne est moins dense que l'eau. Elle flotterait, avec une baignoire assez grande !"],
     ['The main rings are about 280,000 km wide, but often only about 10 m thick.', "Les anneaux principaux font environ 280 000 km de large, mais souvent seulement 10 m d'épaisseur."],
     ['A storm with six sides, a hexagon, turns around its north pole.', 'Une tempête à six côtés, un hexagone, tourne autour de son pôle Nord.']] },
-  { id: 'Uranus', n: ['Uranus', 'Uranus'], w: 51118, c: '#9fdfe0', g: .9, y: 84.02, m: 29, day: ['17 h 14 min', '17 h 14 min'], temp: ['about −195 °C in the clouds', 'environ −195 °C dans les nuages'], f: [
+  { id: 'Uranus', n: ['Uranus', 'Uranus'], w: 51118, c: '#9fdfe0', g: .89, y: 84.02, m: 29, day: ['17 h 14 min', '17 h 14 min'], temp: ['about −195 °C in the clouds', 'environ −195 °C dans les nuages'], f: [
     ['Uranus lies on its side. Each pole gets about 42 years of light, then 42 years of night.', 'Uranus est couchée sur le côté. Chaque pôle a environ 42 ans de jour, puis 42 ans de nuit.'],
     ['It was the first planet found with a telescope, by William Herschel in 1781.', "C'est la première planète découverte au télescope, par William Herschel en 1781."],
     ['Only one spacecraft has visited it: Voyager 2, in 1986.', "Une seule sonde l'a visitée : Voyager 2, en 1986."]] },
-  { id: 'Neptune', n: ['Neptune', 'Neptune'], w: 49528, c: '#6fb1e6', g: 1.14, y: 164.8, m: 16, day: ['16 h 6 min', '16 h 6 min'], temp: ['about −200 °C in the clouds', 'environ −200 °C dans les nuages'], f: [
+  { id: 'Neptune', n: ['Neptune', 'Neptune'], w: 49528, c: '#6fb1e6', g: 1.12, y: 164.8, m: 16, day: ['16 h 6 min', '16 h 6 min'], temp: ['about −200 °C in the clouds', 'environ −200 °C dans les nuages'], f: [
     ['Neptune was found with maths. Urbain Le Verrier calculated where to look, in 1846.', "Neptune a été trouvée grâce aux maths. Urbain Le Verrier a calculé où regarder, en 1846."],
     ['Its winds are the fastest in the solar system: about 2,000 km/h.', 'Ses vents sont les plus rapides du système solaire : environ 2 000 km/h.'],
     ['Its big moon Triton goes round the wrong way. It was probably captured.', "Sa grande lune Triton tourne à l'envers. Elle a sans doute été capturée."]] },
@@ -109,7 +110,7 @@ const WORLDS = [
   { id: 'Voyager 1', n: ['Voyager 1', 'Voyager 1'], c: '#fff2d6', probe: 1, launch: ['5 September 1977', '5 septembre 1977'], visits: [['Jupiter', 1979], ['Saturn', 1980]], inter: '2012', far: ['about 26 billion km', 'environ 26 milliards de km'], lt: ['about 1 day', 'environ 1 jour'], f: [
     ['On 18 November 2026 it was the first spacecraft one light-day from Earth: 25.9 billion km.', "Le 18 novembre 2026, c'est la première sonde à un jour-lumière de la Terre : 25,9 milliards de km."],
     ['It carries a Golden Record with greetings in 55 languages, music and whale sounds.', 'Elle emporte un disque d’or avec des saluts en 55 langues, de la musique et des chants de baleines.'],
-    ['All its computers together have about 68 KB of memory. One photo on your phone needs much more.', 'Tous ses ordinateurs réunis ont environ 68 Ko de mémoire. Une photo sur ton téléphone en demande bien plus.'],
+    ['All its computers together have less than 70 KB of memory. One photo on your phone needs much more.', 'Tous ses ordinateurs réunis ont moins de 70 Ko de mémoire. Une photo sur ton téléphone en demande bien plus.'],
     ['It flies at about 61,000 km/h, but it needs about 40,000 years to come near another star.', 'Elle vole à environ 61 000 km/h, mais il lui faut environ 40 000 ans pour approcher une autre étoile.']] },
   { id: 'Voyager 2', n: ['Voyager 2', 'Voyager 2'], c: '#d9e6df', probe: 1, launch: ['20 August 1977', '20 août 1977'], visits: [['Jupiter', 1979], ['Saturn', 1981], ['Uranus', 1986], ['Neptune', 1989]], inter: '2018', far: ['about 21.8 billion km', 'environ 21,8 milliards de km'], lt: ['about 20 hours', 'environ 20 heures'], f: [
     ['It is the only spacecraft that has visited all four giant planets.', "C'est la seule sonde qui a visité les quatre planètes géantes."],
@@ -174,8 +175,8 @@ const MISSIONS = [
   { id: 'Castor', r: [113.65, 31.89], e: 'telescope', p: 40, n: ['Split Castor', 'Dédoubler Castor'], k: ['about 50 years', 'environ 50 ans'], d: ['One star for your eyes, two in a telescope. Use a strong eyepiece.', "Une étoile à l'œil nu, deux au télescope. Utilise un fort grossissement."] },
   { id: 'Mizar', r: [200.98, 54.93], e: 'eyes', p: 20, n: ['The eye test: Mizar and Alcor', "Le test des yeux : Mizar et Alcor"], k: ['about 80 years', 'environ 80 ans'], d: ['In the handle of the Big Dipper. Can you see two stars? A telescope shows three.', "Dans le manche de la Grande Casserole. Vois-tu deux étoiles ? Un télescope en montre trois."] },
   { id: 'Albireo', r: [292.68, 27.96], e: 'telescope', p: 40, n: ['Albireo, gold and blue', 'Albiréo, or et bleu'], k: ['about 400 years', 'environ 400 ans'], d: ['The head of the Swan. Two stars with two very different colours.', "La tête du Cygne. Deux étoiles de couleurs très différentes."] },
-  { id: 'M13', r: [250.42, 36.46], e: 'telescope', p: 50, n: ['Hercules Cluster', "Amas d'Hercule"], k: ['about 22,000 years', 'environ 22 000 ans'], d: ['A ball of several hundred thousand very old stars. It looks like a fuzzy snowball.', "Une boule de plusieurs centaines de milliers d'étoiles très vieilles. On dirait une boule de neige floue."] },
-  { id: 'M57', r: [283.4, 33.03], e: 'telescope', p: 50, n: ['Ring Nebula', "Nébuleuse de l'Anneau"], k: ['about 2,500 years', 'environ 2 500 ans'], d: ['The gas from a dying star, near Vega. It looks like a tiny smoke ring.', "Le gaz d'une étoile mourante, près de Véga. On dirait un petit rond de fumée."] }
+  { id: 'M13', r: [250.42, 36.46], e: 'telescope', p: 50, n: ['Hercules Cluster', "Amas d'Hercule"], k: ['22,000 to 25,000 years', '22 000 à 25 000 ans'], d: ['A ball of several hundred thousand very old stars. It looks like a fuzzy snowball.', "Une boule de plusieurs centaines de milliers d'étoiles très vieilles. On dirait une boule de neige floue."] },
+  { id: 'M57', r: [283.4, 33.03], e: 'telescope', p: 50, n: ['Ring Nebula', "Nébuleuse de l'Anneau"], k: ['about 2,600 years', 'environ 2 600 ans'], d: ['The gas from a dying star, near Vega. It looks like a tiny smoke ring.', "Le gaz d'une étoile mourante, près de Véga. On dirait un petit rond de fumée."] }
 ];
 const RANKS = [[0, ['Stargazer', "Observatrice d'étoiles"], ["Stargazer", "Rêve d'étoiles"]], [100, ['Moon walker', 'Pas sur la Lune']], [250, ['Planet hopper', 'Saute-planètes']], [500, ['Star navigator', 'Boussole stellaire']], [900, ['Mission commander', 'Chef de mission']], [1500, ['Interstellar', 'Interstellaire']], [3000, ['Galactic legend', 'Légende galactique']]];
 RANKS[0] = [0, ['Stargazer', "Rêve d'étoiles"]];
