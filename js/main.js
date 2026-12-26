@@ -3,7 +3,6 @@ let view = 'sky';
 function show(v) {
   view = v; ['sky', 'worlds', 'quiz', 'missions'].forEach(k => { $('v-' + k).hidden = k !== v; });
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (canSpeak) speechSynthesis.cancel();
   if (v === 'sky') Sky.draw(); if (v === 'worlds') Worlds.render(); if (v === 'quiz') Quiz.render(); if (v === 'missions') Missions.render();
 }
 function setLang(l) {

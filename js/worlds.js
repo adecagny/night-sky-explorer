@@ -92,7 +92,7 @@ const Worlds = (() => {
   function buildOrbits() { const ecl = A.Rotation_EQJ_ECL(), t0 = A.MakeTime(new Date()); RING.forEach(id => { const P = W(id).y * 365.25; ORB[id] = []; for (let a = 0; a <= 72; a++) { const v = A.RotateVector(ecl, A.HelioVector(id, t0.AddDays(P * (a / 72 - (P > 4e4 ? .5 : 0))))), d = Math.hypot(v.x, v.y, v.z), k = squeeze(d) / d; ORB[id].push([v.x * k, v.y * k]); } }); }
 
   // ---- page
-  function distNow(id) { if (id === 'Voyager 1') return T(['about 1 day', 'environ 1 jour']); if (id === 'Earth') return ''; return Sky.lightTime(A.Equator(id, A.MakeTime(new Date()), observer(), false, true).dist); }
+  function distNow(id) { if (W(id).lt) return T(W(id).lt); if (id === 'Earth') return ''; return Sky.lightTime(A.Equator(id, A.MakeTime(new Date()), observer(), false, true).dist); }
   function render() {
     if (!built) { buildOrbits(); built = true; }
     root.innerHTML = `<div class="wrap"><canvas id="orbits"></canvas><div class="row orow"><button class="chip" id="oplay"></button><output id="odate" class="num"></output><button class="chip" id="otoday">${T('today')}</button></div><p class="soft small" style="text-align:center;margin-top:4px">${T('orbitnote')}</p>
@@ -108,8 +108,8 @@ const Worlds = (() => {
     const row = (k, v) => v ? `<div><dt>${T(k)}</dt><dd>${v}</dd></div>` : '';
     const yr = w.y && id !== 'Moon' ? (w.y < 2 ? `${nf(w.y * 365.25)} ${T(['days', 'jours'])}` : `${nf(w.y, w.y < 100 ? 1 : 0)} ${T(['Earth years', 'années terrestres'])}`) : '';
     $('world').innerHTML = `<div class="hero"><canvas id="globe" role="img" aria-label="${T(w.n)}"></canvas><h2>${T(w.n)}</h2></div>
-    <dl>${row('width', w.w && nf(w.w) + ' km')}${row('dayl', w.day && T(w.day))}${row('year', yr)}${row('temp', w.temp && T(w.temp))}${row('moons', w.m !== undefined && w.m !== null ? String(w.m) : '')}${row('light', distNow(id))}</dl>
-    <h3>${T('facts')}</h3><ul class="facts">${w.f.map(f => `<li>${esc(T(f))}<br>${listenBtn(T(f))}</li>`).join('')}</ul>
+    <dl>${row('width', w.w && nf(w.w) + ' km')}${row('dayl', w.day && T(w.day))}${row('year', yr)}${row('temp', w.temp && T(w.temp))}${row('moons', w.m !== undefined && w.m !== null ? String(w.m) : '')}${row('launch', w.launch && T(w.launch))}${row('visits', w.visits && w.visits.map(v => `${wname(v[0])} ${v[1]}`).join('<br>'))}${row('inter', w.inter)}${row('far', w.far && T(w.far))}${row('light', distNow(id))}</dl>
+    <h3>${T('facts')}</h3><ul class="facts">${w.f.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
     ${w.g && id !== 'Earth' ? `<div class="toy"><div><p>${T('jump')}</p><p class="num">${w.g < .1 ? nf(.3 / w.g, 1) + ' m' : .3 / w.g >= 1 ? nf(.3 / w.g, 1) + ' m' : nf(30 / w.g) + ' cm'}</p></div>${id !== 'Moon' ? `<div><p>${T('age')}</p><div class="step"><button id="am" aria-label="−">−</button><output id="av"></output><button id="ap" aria-label="+">+</button></div></div><div><p>${T('agethere')}</p><p class="num" id="at"></p></div>` : ''}</div>` : ''}
     ${w.w && id !== 'Earth' ? `<h3>${T('size')}</h3><canvas id="sizec"></canvas>` : ''}<p class="soft small" style="margin-top:18px">${T('drawn')}</p>`;
     if ($('av')) { const a = () => { $('av').textContent = S.age; const v = S.age / w.y; $('at').textContent = `${nf(v, v < 1 ? 2 : 1)} ${T('years')}`; }; $('am').onclick = () => { S.age = Math.max(1, S.age - 1); save(); a(); }; $('ap').onclick = () => { S.age = Math.min(110, S.age + 1); save(); a(); }; a(); }

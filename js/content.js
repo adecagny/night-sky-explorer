@@ -14,7 +14,8 @@ const UI = {
   dusk: ['The sky is not fully dark yet.', "Le ciel n'est pas encore tout à fait noir."],
   look: ['Look', 'Direction'], up: ['up', 'de hauteur'], below: ['Below the horizon now', "Sous l'horizon en ce moment"],
   rises: ['Rises', 'Lever'], sets: ['Sets', 'Coucher'], always: ['Never sets here', 'Ne se couche jamais ici'], never: ['Never rises here', 'Ne se lève jamais ici'],
-  visit: ['Visit this world', 'Visiter ce monde'], close: ['Close', 'Fermer'], listen: ['Listen', 'Écouter'], stop: ['Stop', 'Arrêter'],
+  visit: ['Visit', 'Visiter'], close: ['Close', 'Fermer'],
+  launch: ['Launched', 'Lancement'], visits: ['Planets visited', 'Planètes visitées'], inter: ['In interstellar space since', "Dans l'espace interstellaire depuis"], far: ['Distance, December 2026', 'Distance en décembre 2026'],
   lightleft: ['Its light left', 'Sa lumière est partie il y a'], ago: ['ago', ''],
   constellation: ['Constellation', 'Constellation'], star: ['Star', 'Étoile'], planet: ['Planet', 'Planète'],
   orbitnote: ['Real positions. Distances are squeezed to fit.', 'Positions réelles. Les distances sont réduites.'],
@@ -93,11 +94,16 @@ const WORLDS = [
     ['Pluto is smaller than our Moon. It has been called a dwarf planet since 2006.', "Pluton est plus petite que notre Lune. On l'appelle planète naine depuis 2006."],
     ['It has a giant heart made of nitrogen ice.', "Elle a un cœur géant fait de glace d'azote."],
     ['Pluto and its moon Charon always show each other the same face.', 'Pluton et sa lune Charon se montrent toujours la même face.']] },
-  { id: 'Voyager 1', n: ['Voyager 1', 'Voyager 1'], c: '#fff2d6', probe: 1, f: [
+  { id: 'Voyager 1', n: ['Voyager 1', 'Voyager 1'], c: '#fff2d6', probe: 1, launch: ['5 September 1977', '5 septembre 1977'], visits: [['Jupiter', 1979], ['Saturn', 1980]], inter: '2012', far: ['about 26 billion km', 'environ 26 milliards de km'], lt: ['about 1 day', 'environ 1 jour'], f: [
     ['On 18 November 2026 it was the first spacecraft one light-day from Earth: 25.9 billion km.', "Le 18 novembre 2026, c'est la première sonde à un jour-lumière de la Terre : 25,9 milliards de km."],
     ['It carries a Golden Record with greetings in 55 languages, music and whale sounds.', 'Elle emporte un disque d’or avec des saluts en 55 langues, de la musique et des chants de baleines.'],
     ['All its computers together have about 68 KB of memory. One photo on your phone needs much more.', 'Tous ses ordinateurs réunis ont environ 68 Ko de mémoire. Une photo sur ton téléphone en demande bien plus.'],
-    ['It flies at about 61,000 km/h, but it needs about 40,000 years to come near another star.', 'Elle vole à environ 61 000 km/h, mais il lui faut environ 40 000 ans pour approcher une autre étoile.']] }
+    ['It flies at about 61,000 km/h, but it needs about 40,000 years to come near another star.', 'Elle vole à environ 61 000 km/h, mais il lui faut environ 40 000 ans pour approcher une autre étoile.']] },
+  { id: 'Voyager 2', n: ['Voyager 2', 'Voyager 2'], c: '#d9e6df', probe: 1, launch: ['20 August 1977', '20 août 1977'], visits: [['Jupiter', 1979], ['Saturn', 1981], ['Uranus', 1986], ['Neptune', 1989]], inter: '2018', far: ['about 21.8 billion km', 'environ 21,8 milliards de km'], lt: ['about 20 hours', 'environ 20 heures'], f: [
+    ['It is the only spacecraft that has visited all four giant planets.', "C'est la seule sonde qui a visité les quatre planètes géantes."],
+    ['It left Earth 16 days before Voyager 1. But Voyager 1 took a faster path and overtook it.', 'Elle a quitté la Terre 16 jours avant Voyager 1. Mais Voyager 1 a pris une route plus rapide et l’a dépassée.'],
+    ['At Uranus, it found 10 new moons and 2 new rings.', "Autour d'Uranus, elle a découvert 10 nouvelles lunes et 2 nouveaux anneaux."],
+    ['It flies south, towards the constellation Pavo, the Peacock. From France, it is always below the horizon.', "Elle vole vers le sud, vers la constellation du Paon. Depuis la France, elle est toujours sous l'horizon."]] }
 ];
 
 // Extra stories for bright stars: [light-years as text, story]
@@ -149,7 +155,7 @@ const BADGES = [
   ['first', ['First light', 'Première lumière'], ['Complete one mission', 'Réussis une mission']],
   ['perfect', ['Perfect round', 'Sans faute'], ['8 out of 8 in a quiz', '8 sur 8 à un quiz']],
   ['streak', ['On fire', 'En feu'], ['5 right answers in a row', '5 bonnes réponses de suite']],
-  ['tour', ['Grand tour', 'Grand Tour'], ['Visit all 12 worlds', 'Visite les 12 mondes']],
+  ['tour', ['Grand tour', 'Grand Tour'], ['Visit all 13 worlds', 'Visite les 13 mondes']],
   ['spotter', ['Pattern hunter', 'Œil de lynx'], ['Name 15 constellations', 'Trouve 15 constellations']],
   ['deep', ['Out of the galaxy', 'Hors de la galaxie'], ['See Andromeda', 'Observe Andromède']]
 ];

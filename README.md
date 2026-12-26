@@ -3,7 +3,7 @@
 A phone web app about the solar system and the night sky, in English and French.
 
 - **Sky** – 2,500 real stars, all 88 constellations, the Moon and planets for any time and place. Drag, pinch, tap, search.
-- **Worlds** – live orbit map, turning globes, expert facts, your jump height and age on each world.
+- **Worlds** – live orbit map, turning globes, both Voyager probes, expert facts, your jump height and age on each world.
 - **Quiz** – 35 questions in three levels, plus a "name that constellation" game drawn from the real star data.
 - **Missions** – what to look for tonight with eyes, binoculars or a small telescope, and a logbook.
 

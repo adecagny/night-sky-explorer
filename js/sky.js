@@ -3,7 +3,7 @@ const Sky = (() => {
   const c = $('skyc'), cam = { az: 180, alt: 38, fov: 72 };
   let D = null, noon = null, when = null, live = false, sel = null, lines = true, pointing = false, hits = [], objs = [], rot = null, sunA = -30, queued = false, pend = null;
   const PL = ['Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars', 'Mercury', 'Uranus', 'Neptune', 'Sun'];
-  const PROBES = [['Voyager 1', vec(258.2, 12.4)], ['Voyager 2', vec(303, -59.2)]]; // approximate directions
+  const PROBES = [['Voyager 1', vec(258.2, 12.4)], ['Voyager 2', vec(303, -59.3)]]; // approximate directions
   const DEEP = MISSIONS.filter(m => m.r && !['Mizar', 'Castor', 'Albireo'].includes(m.id));
 
   const GLOW = (() => { const k = document.createElement('canvas'); k.width = k.height = 64; const q = k.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(214,240,234,1)'); r.addColorStop(.5, 'rgba(214,240,234,.4)'); r.addColorStop(1, 'rgba(214,240,234,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return k; })();
@@ -133,12 +133,12 @@ const Sky = (() => {
     const b = $('card'); if (!sel) { b.hidden = true; return; }
     const p = enuAltAz(toENU(rot, selVec())); let name, kind, text, light = '', go = '';
     if (sel.kind === 'body') { const o = objs.find(o => o.id === sel.id), w = WORLDS.find(w => w.id === sel.id); name = T(w.n); text = T(w.f[0]); light = `${T('lightleft')} ${lightTime(o.dist)} ${T('ago')}`; go = `<button class="ghost" data-go="${sel.id}">${T('visit')}</button>`; }
-    else if (sel.kind === 'probe') { const w = WORLDS.find(w => w.id === 'Voyager 1'); name = sel.id; text = sel.id === 'Voyager 1' ? T(w.f[0]) : T(['It visited all four giant planets. It is about 21.5 billion km away.', 'Elle a visité les quatre planètes géantes. Elle est à environ 21,5 milliards de km.']); if (sel.id === 'Voyager 1') go = `<button class="ghost" data-go="Voyager 1">${T('visit')}</button>`; }
+    else if (sel.kind === 'probe') { const w = WORLDS.find(w => w.id === sel.id); name = sel.id; text = T(w.f[0]); go = `<button class="ghost" data-go="${sel.id}">${T('visit')}</button>`; }
     else if (sel.kind === 'star') { const x = STARS[sel.id]; name = starName(sel.id); const cn = sel.s[5] && D.cons[sel.s[5]] ? `${T('star')} · ${conName(sel.s[5])}` : T('star'); kind = cn; if (x) { light = `${T('lightleft')} ${T(x[0])} ${T('ago')}`; text = T(x[1]); } else text = ''; }
     else if (sel.kind === 'con') { const o = D.cons[sel.id]; name = conName(sel.id); kind = T('constellation'); text = S.lang ? `En latin : ${o.la}.` : (o.en !== o.la ? `“${o.la}” ${T('means')} “${o.en}”.` : ''); if (['UMa', 'UMi', 'CrA', 'Cru'].includes(sel.id) && !S.lang) text = { UMa: '“Ursa Major” means “Great Bear”. The Big Dipper is part of it.', UMi: '“Ursa Minor” means “Little Bear”. Polaris is the tip of its tail.', CrA: '“Corona Australis” means “Southern Crown”.', Cru: 'The Southern Cross.' }[sel.id]; }
     else { const m = MISSIONS.find(m => m.id === sel.id); name = T(m.n); text = T(m.d); light = m.k ? `${T('lightleft')} ${T(m.k)} ${T('ago')}` : ''; }
     const where = p.altitude > -.6 ? `${T('look')} ${dirName(p.azimuth)}, ${Math.max(0, Math.round(p.altitude))}° ${T('up')}` : T('below');
-    b.innerHTML = `<div class="row"><h2></h2><button class="ico" id="cx" aria-label="${T('close')}">×</button></div>${kind ? `<p class="soft small">${esc(kind)}</p>` : ''}<p class="where">${esc(where)}</p><p class="small soft">${esc(riseSet())}</p><p>${esc(light.trim())}${light ? '. ' : ''}${esc(text)}</p><div class="acts">${go}${canSpeak && text ? `<button class="ghost" data-say="${esc(text)}">${T('listen')}</button>` : ''}</div>`;
+    b.innerHTML = `<div class="row"><h2></h2><button class="ico" id="cx" aria-label="${T('close')}">×</button></div>${kind ? `<p class="soft small">${esc(kind)}</p>` : ''}<p class="where">${esc(where)}</p><p class="small soft">${esc(riseSet())}</p><p>${esc(light.trim())}${light ? '. ' : ''}${esc(text)}</p><div class="acts">${go}</div>`;
     b.querySelector('h2').textContent = name; b.hidden = false; $('cx').onclick = () => { sel = null; b.hidden = true; draw(); };
     const gb = b.querySelector('[data-go]'); if (gb) gb.onclick = () => { show('worlds'); Worlds.pick(gb.dataset.go); };
   }

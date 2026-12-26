@@ -35,12 +35,8 @@ function horMatrix(date) { const r = A.Rotation_EQJ_HOR(A.MakeTime(date), observ
 const toENU = (r, v) => [-(r[0][1] * v[0] + r[1][1] * v[1] + r[2][1] * v[2]), r[0][0] * v[0] + r[1][0] * v[1] + r[2][0] * v[2], r[0][2] * v[0] + r[1][2] * v[1] + r[2][2] * v[2]];
 const enuAltAz = v => ({ altitude: Math.asin(Math.max(-1, Math.min(1, v[2]))) / RAD, azimuth: (Math.atan2(v[0], v[1]) / RAD + 360) % 360 });
 
-// ---- canvas, speech, dialog
+// ---- canvas, dialog
 function fit(c) { const d = Math.min(window.devicePixelRatio || 1, 2.5), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; }
-const canSpeak = 'speechSynthesis' in window;
-function speak(text) { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = S.lang ? 'fr-FR' : 'en-GB'; u.rate = .88; speechSynthesis.speak(u); }
-const listenBtn = text => canSpeak ? `<button data-say="${esc(text)}">${T('listen')}</button>` : '';
-document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say); });
 function sheet(html) { const d = $('sheet'); d.innerHTML = html; if (!d.open) d.showModal(); return d; }
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet') || e.target.closest('[data-close]')) $('sheet').close(); });
 
