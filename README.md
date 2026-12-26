@@ -23,6 +23,8 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 | `js/voyager.js` | Voyager flight paths, made by `tools/build_voyager.js` |
 | `tools/build_data.py` | Rebuilds `data/sky.json` from its sources |
 
+When you change a file in `js` or `app.css`, raise the `?v=` number in `index.html` so browsers fetch the new one.
+
 To add a quiz question, add a line to `Q` in `js/content.js`. The first answer is the right one.
 
 ## Accuracy
