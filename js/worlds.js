@@ -154,5 +154,5 @@ const Worlds = (() => {
   }
   requestAnimationFrame(frame);
   new ResizeObserver(() => { if (!root.hidden && $('orbits')) { orbits(); globe(); size(W(cur)); } }).observe(root);
-  return { render, pick, probeAt, setEarth(e) { earth = e; }, sphere };
+  return { render, pick, probe, probeAt, setEarth(e) { earth = e; }, sphere };
 })();

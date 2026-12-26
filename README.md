@@ -4,7 +4,7 @@ A phone web app about the solar system and the night sky, in English and French.
 
 - **Sky** – 2,500 real stars, all 88 constellations, the Moon and planets for any time and place. Drag, pinch, tap, search. Optional constellation pictures.
 - **Worlds** – live orbit map, turning globes, a date picker (1900–2100), the real paths of both Voyager probes, expert facts, your jump height and age on each world.
-- **Quiz** – 35 questions in three levels, plus a "name that constellation" game drawn from the real star data.
+- **Quiz** – four topics (planets and moons, deep space, exploration, constellations), three levels each. 108 written questions, plus constellation rounds made from the real star data.
 - **Missions** – what to look for tonight with eyes, binoculars or a small telescope, and a logbook.
 
 ## Run it
@@ -17,7 +17,8 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 
 | Path | What it holds |
 |---|---|
-| `js/content.js` | Every text, as `[English, French]` pairs: facts, quiz questions, missions, cities |
+| `js/content.js` | Every text, as `[English, French]` pairs: facts, missions, cities |
+| `js/questions.js` | The quiz questions, by topic and level |
 | `js/core.js` | Saving, time and place, shared helpers |
 | `js/sky.js`, `worlds.js`, `quiz.js`, `missions.js` | One file per tab |
 | `js/voyager.js` | Voyager flight paths, made by `tools/build_voyager.js` |
@@ -26,7 +27,7 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 
 When you change a file in `js` or `app.css`, raise the `?v=` number in `index.html` so browsers fetch the new one.
 
-To add a quiz question, add a line to `Q` in `js/content.js`. The first answer is the right one.
+To add a quiz question, add a line to its topic in `js/questions.js`. The first answer is the right one.
 
 ## Accuracy
 

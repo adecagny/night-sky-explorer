@@ -1,3 +1,5 @@
+// Pictures by Johan Meuris for Stellarium, Free Art License (https://artlibre.org/licence/lal/en/).
+// Originals: https://github.com/Stellarium/stellarium/tree/master/skycultures/modern. See THIRD_PARTY.md.
 // Constellation pictures, pinned to the real stars and drawn with WebGL so they bend with the sky.
 const Art = (() => {
   const N = 14, ALIAS = { Pup: 'Car', Vel: 'Car' }, c = document.createElement('canvas'), tex = {}; let gl = null, prog, loc, count, data = null, asked = null, ready = () => { };
