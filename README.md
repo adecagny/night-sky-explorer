@@ -5,7 +5,7 @@ A phone web app about the solar system and the night sky, in English and French.
 - **Sky** – 2,500 real stars, all 88 constellations, the Moon and planets for any time and place. Drag, pinch, tap, search. Optional constellation pictures.
 - **Worlds** – live orbit map, turning globes, a date picker (1900–2100), the real paths of both Voyager probes, expert facts, your jump height and age on each world.
 - **Quiz** – four topics (planets and moons, deep space, exploration, constellations), three levels each. 108 written questions, plus constellation rounds made from the real star data.
-- **Missions** – what to look for tonight with eyes, binoculars or a small telescope, and a logbook.
+- **Missions** – what to look for tonight with eyes, binoculars or a small telescope, a logbook, a sky calendar calculated for the chosen place, and a to-scale view through a 114/500 telescope (25 mm and 9 mm eyepieces, 2x Barlow).
 
 ## Run it
 
@@ -21,6 +21,8 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 | `js/questions.js` | The quiz questions, by topic and level |
 | `js/core.js` | Saving, time and place, shared helpers |
 | `js/sky.js`, `worlds.js`, `quiz.js`, `missions.js` | One file per tab |
+| `js/stories.js`, `photos.js` | Constellation stories and photo captions |
+| `js/scope.js`, `calendar.js` | Telescope view and sky calendar |
 | `js/voyager.js` | Voyager flight paths, made by `tools/build_voyager.js` |
 | `data/art.json` | Constellation pictures, made by `tools/build_art.py` |
 | `tools/build_data.py` | Rebuilds `data/sky.json` from its sources |

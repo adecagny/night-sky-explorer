@@ -42,3 +42,35 @@ Artist: Johan Meuris (Jomejome), http://www.johanmeuris.eu/, for Stellarium.
 Licence: Free Art License, https://artlibre.org/licence/lal/en/
 Originals: https://github.com/Stellarium/stellarium/tree/master/skycultures/modern
 Changes: converted to greyscale WebP; the app tints them and shows them see-through. The pictures in this repo stay under the Free Art License.
+
+## Photos (photos/)
+
+All are NASA or NASA/ESA Hubble images. Wikimedia Commons lists those taken from there as public domain, except Venus, whose Commons page showed no licence label; it is a NASA/JPL-Caltech Photojournal image. All were cropped, resized and converted to WebP.
+
+| File | Credit |
+|---|---|
+| sun | NASA/SDO (AIA) |
+| mercury | NASA/Johns Hopkins APL/Arizona State University/Carnegie Institution of Washington (PIA11364) |
+| venus | NASA/JPL-Caltech (PIA23791) |
+| earth | NASA/Apollo 17 crew |
+| moon | NASA/GSFC/Arizona State University (PIA14011) |
+| mars | NASA/JPL-Caltech/USGS (PIA00407) |
+| jupiter | NASA, ESA, A. Simon (Goddard Space Flight Center) |
+| saturn | NASA/JPL/Space Science Institute (PIA11141) |
+| uranus | NASA/JPL-Caltech (PIA18182) |
+| neptune | NASA/JPL (PIA01492) |
+| pluto | NASA/Johns Hopkins APL/Southwest Research Institute/Alex Parker |
+| record | NASA/JPL |
+| orion | NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Orion Treasury Project Team |
+| pleiades | NASA, ESA, AURA/Caltech, Palomar Observatory |
+| andromeda | NASA/JPL/California Institute of Technology (PIA04921) |
+| m13 | ESA/Hubble and NASA |
+| ring | The Hubble Heritage Team (AURA/STScI/NASA) |
+| crab | NASA, ESA, J. Hester and A. Loll (Arizona State University) |
+| pillars | NASA, ESA and the Hubble Heritage Team (STScI/AURA) |
+| sombrero | NASA/ESA and The Hubble Heritage Team (STScI/AURA) |
+| whirlpool | NASA and European Space Agency |
+
+## Facts
+
+Checked in December 2026 against NASA Science planet pages, Wikipedia, the International Meteor Organization's 2027 calendar and Stellarium's sky culture guide (constellation stories, retold in our own words).
