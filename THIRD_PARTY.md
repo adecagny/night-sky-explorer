@@ -74,3 +74,29 @@ All are NASA or NASA/ESA Hubble images. Wikimedia Commons lists those taken from
 ## Facts
 
 Checked in December 2026 against NASA Science planet pages, Wikipedia, the International Meteor Organization's 2027 calendar and Stellarium's sky culture guide (constellation stories, retold in our own words).
+
+## Training camp: curriculum and facts
+
+The five trainings are original. They are not an official course and give no official badge. Their topics follow what these programmes teach (read in December 2026):
+
+- Association Française d'Astronomie: skills list for the children's courses and the 1, 2 and 3 star levels (media.afastronomie.fr, "Référentiel-123-PO", 2018); "Petite Ourse" and "Grande Ourse" course pages
+- Cosmocité, Le Pont-de-Claix: "Stage Petite Ourse" for ages 9 to 14
+- AAAOV (Observatoire de Vauvenargues): two-day "Petite Ourse" programme
+- Société Astronomique de Bourgogne: "Grande Ourse" for ages 12 to 17
+- Fleurance astronomy holiday camp for ages 8 to 12 (tourisme-occitanie.com)
+- Space Camp (Huntsville) and Euro Space Center (Belgium): astronaut and rocket activities
+
+| Topic | Checked with |
+|---|---|
+| Night vision, red light | US National Park Service, Astronomy magazine, British Astronomical Association |
+| Pointer stars, Cassiopeia, height of Polaris | NASA, space.com, EarthSky |
+| Measuring with the hand | NASA Night Sky Network, timeanddate.com, EarthSky |
+| Star, planet, plane, satellite, meteor | The Planetary Society, Scientific American, American Museum of Natural History |
+| Tilt, solstices, phases, eclipses, earthshine | Wikipedia, NASA Planetary Fact Sheet; Sun positions calculated with Astronomy Engine |
+| Telescopes, magnification, finder, binoculars, averted vision | Sky & Telescope, BBC Sky at Night Magazine, Celestron manual, bresser.fr, Wikipedia |
+| Orbit, escape speed, stages | Scientific American, fourmilab.ch, Wikipedia; orbits and the simple rocket model are calculated |
+| Space Station, daily life, water | NASA, ESA, Canadian Space Agency |
+| Radio delay to Mars | NASA (Perseverance) |
+| Star colours, spectra, helium, magnitudes, parallax | Wikipedia, University of Rochester (solar composition), NASA Goddard (hydrogen and helium lines) |
+| Life of stars | NASA, American Museum of Natural History (limits near 8 and 20 solar masses are approximate) |
+| Transits, 51 Pegasi b | Open University, Wikipedia |

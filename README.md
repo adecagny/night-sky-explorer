@@ -23,6 +23,8 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 | `js/sky.js`, `worlds.js`, `quiz.js`, `missions.js` | One file per tab |
 | `js/stories.js`, `photos.js` | Constellation stories and photo captions |
 | `js/scope.js`, `calendar.js` | Telescope view and sky calendar |
+| `js/camp-content.js`, `camp-questions.js` | Five trainings: lessons, missions outside and 60 exam questions |
+| `js/labs.js`, `camp.js` | The 20 activities and the training pages |
 | `js/voyager.js` | Voyager flight paths, made by `tools/build_voyager.js` |
 | `data/art.json` | Constellation pictures, made by `tools/build_art.py` |
 | `tools/build_data.py` | Rebuilds `data/sky.json` from its sources |

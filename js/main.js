@@ -1,9 +1,9 @@
 // Tabs, language switch and start-up.
 let view = 'sky';
 function show(v) {
-  view = v; ['sky', 'worlds', 'quiz', 'missions'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  view = v; ['sky', 'worlds', 'quiz', 'missions', 'camp'].forEach(k => { $('v-' + k).hidden = k !== v; });
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (v === 'sky') Sky.draw(); if (v === 'worlds') Worlds.render(); if (v === 'quiz') Quiz.render(); if (v === 'missions') Missions.render();
+  if (v === 'sky') Sky.draw(); if (v === 'worlds') Worlds.render(); if (v === 'quiz') Quiz.render(); if (v === 'missions') Missions.render(); if (v === 'camp') Camp.render();
 }
 function setLang(l) {
   S.lang = l; save(); document.documentElement.lang = l ? 'fr' : 'en'; document.title = T('title');
