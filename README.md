@@ -22,6 +22,7 @@ GPS and "Point phone" need the page opened directly over **HTTPS** (GitHub Pages
 | `js/core.js` | Saving, time and place, shared helpers |
 | `js/sky.js`, `worlds.js`, `quiz.js`, `missions.js` | One file per tab |
 | `js/stories.js`, `photos.js` | Constellation stories and photo captions |
+| `js/explore.js` | Deep sky objects by type and space missions, with their facts |
 | `js/scope.js`, `calendar.js` | Telescope view and sky calendar |
 | `js/camp-content.js`, `camp-questions.js` | Five trainings: lessons, missions outside and 60 exam questions |
 | `js/labs.js`, `camp.js` | The 20 activities and the training pages |

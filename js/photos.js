@@ -23,5 +23,3 @@ const PHOTOS = { // for the Worlds tab and the telescope view
   Sombrero: ['sombrero', ['The Sombrero Galaxy. We see it almost from the side.', 'La galaxie du Sombrero. On la voit presque de profil.']],
   Whirlpool: ['whirlpool', ['The Whirlpool Galaxy and a smaller galaxy beside it.', 'La galaxie du Tourbillon et une galaxie plus petite à côté.']]
 };
-const ALBUM = [['M42', ['Orion Nebula', "Nébuleuse d'Orion"]], ['Pillars', ['Pillars of Creation', 'Piliers de la création']], ['Whirlpool', ['Whirlpool Galaxy', 'Galaxie du Tourbillon']], ['Crab', ['Crab Nebula', 'Nébuleuse du Crabe']], ['Sombrero', ['Sombrero Galaxy', 'Galaxie du Sombrero']], ['M57', ['Ring Nebula', "Nébuleuse de l'Anneau"]], ['M31', ['Andromeda Galaxy', "Galaxie d'Andromède"]], ['M45', ['Pleiades', 'Pléiades']], ['M13', ['Hercules Cluster', "Amas d'Hercule"]]];
-function photoSheet(id, name) { const p = PHOTOS[id]; sheet(`<h2></h2><img class="photo" src="photos/${p[0]}.webp" alt="${esc(T(p[1]))}"><p style="margin:12px 0">${esc(T(p[1]))}</p><button class="ghost" data-close style="width:100%">${T('close')}</button>`).querySelector('h2').textContent = name; }

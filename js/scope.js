@@ -2,6 +2,7 @@
 const Scope = (() => {
   const EYE = [[25, 1], [25, 2], [9, 1], [9, 2]], APPARENT = 50; // apparent field in degrees: a typical value, the maker does not give it
   const LIST = ['Moon', 'Jupiter', 'Saturn', 'Mars', 'Venus', 'M42', 'M45', 'M31', 'M44', 'Double Cluster', 'Castor', 'Mizar', 'Albireo', 'M13', 'M57'];
+  const GROUND = ['M45', 'M44', 'Double Cluster', 'Mizar', 'Castor', 'Albireo']; // photos taken from Earth, or none
   const BEST = { Moon: 0, Jupiter: 3, Saturn: 3, Mars: 3, Venus: 2, M42: 1, M45: 0, M31: 0, M44: 0, 'Double Cluster': 0, Castor: 3, Mizar: 2, Albireo: 1, M13: 2, M57: 2 };
   const KM = { Moon: 1737.4, Jupiter: 71492, Saturn: 60268, Mars: 3396, Venus: 6052 };
   const TIP = {
@@ -21,7 +22,7 @@ const Scope = (() => {
     M13: ['A fuzzy ball. At 56× and more, its edges start to look grainy.', "Une boule floue. À partir de 56×, ses bords paraissent granuleux."],
     M57: ['A very small grey ring, like a smoke ring. Look slightly to one side of it to see it better.', "Un tout petit anneau gris, comme un rond de fumée. Regarde un peu à côté pour mieux le voir."]
   };
-  let cur = 'Moon', eye = 0, loupe = false, flip = true, photo = false; const moonImg = new Image(); moonImg.src = 'photos/moon.webp';
+  let cur = 'Moon', eye = 0, loupe = false, flip = true; const moonImg = new Image(); moonImg.src = 'photos/moon.webp';
   const mag = i => 500 / EYE[i][0] * EYE[i][1], field = i => APPARENT / mag(i), miss = id => MISSIONS.find(m => m.id === id);
   const isBody = id => id in KM, dotp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   function moonsOf(t, e) { const J = A.JupiterMoons(t.AddDays(-e.dist / 173.1446)); return ['io', 'europa', 'ganymede', 'callisto'].map(k => [J[k].x / e.dist, J[k].y / e.dist, J[k].z / e.dist]); }
@@ -66,19 +67,20 @@ const Scope = (() => {
     }
     g.restore(); g.strokeStyle = '#1f5562'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, R, 0, 7); g.stroke();
   }
-  function pick(id) { cur = id; eye = BEST[id]; photo = false; loupe = false; }
+  function pick(id) { cur = id; eye = BEST[id]; loupe = false; }
   function render(root, head) {
     const p = PHOTOS[cur], n = m => T(miss(m).n), when = (() => { const l = Missions.plan().find(x => x.m.id === cur); return l && l.at ? l.at.d : new Date(); })();
     root.innerHTML = `<div class="wrap">${head}<p class="soft small">${T('scopenote')}</p><div id="spick">${LIST.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === cur}">${n(m)}</button>`).join('')}</div>
-    <div class="view">${photo && p ? `<img src="photos/${p[0]}.webp" alt="${esc(T(p[1]))}">` : '<canvas id="scopec" role="img"></canvas>'}</div>
-    ${photo ? `<p>${esc(T(p[1]))}</p>` : `<div class="lv eyes">${EYE.map((e, i) => `<button data-eye="${i}" aria-pressed="${i === eye}"><b>${Math.round(mag(i))}×</b><span>${e[0]} mm${e[1] > 1 ? ' + Barlow' : ''}</span></button>`).join('')}</div>
-    <p style="margin-top:12px">${esc(T(TIP[cur]))}</p><p class="soft small">${T('fieldis')} ${nf(field(eye), 1)}°. ${T('moonis')}</p>`}
-    <div class="row orow" style="margin-top:12px">${photo ? '' : `<button class="chip" id="sl" aria-pressed="${loupe}">${T('loupe')}</button><button class="chip" id="sf" aria-pressed="${flip}">${T('flipped')}</button>`}${p ? `<button class="chip" id="sp" aria-pressed="${photo}">${T('photo')}</button>` : ''}</div>
-    <p class="warn" style="margin-top:18px">${T('sunwarn')}</p><p class="soft small">${T('scopesmall')}</p></div>`;
+    <div class="view"><canvas id="scopec" role="img"></canvas></div>
+    <div class="lv eyes">${EYE.map((e, i) => `<button data-eye="${i}" aria-pressed="${i === eye}"><b>${Math.round(mag(i))}×</b><span>${e[0]} mm${e[1] > 1 ? ' + Barlow' : ''}</span></button>`).join('')}</div>
+    <p style="margin-top:12px">${esc(T(TIP[cur]))}</p><p class="soft small">${T('fieldis')} ${nf(field(eye), 1)}°. ${T('moonis')}</p>
+    <div class="row orow" style="margin-top:12px"><button class="chip" id="sl" aria-pressed="${loupe}">${T('loupe')}</button><button class="chip" id="sf" aria-pressed="${flip}">${T('flipped')}</button></div>
+    <p class="warn" style="margin-top:18px">${T('sunwarn')}</p><p class="soft small">${T('scopesmall')}</p>
+    <h3>${T(GROUND.includes(cur) ? 'realphoto' : 'photo')}</h3>${p ? `<img class="photo" id="sphoto" src="photos/${p[0]}.webp" alt="${esc(T(p[1]))}"><p style="margin-top:8px">${esc(T(p[1]))}</p>` : `<p class="soft">${T('nopic')}</p>`}</div>`;
     if ($('scopec')) { $('scopec').setAttribute('aria-label', n(cur)); draw($('scopec'), cur, eye, when, { loupe, flip }); if (!moonImg.complete) moonImg.onload = () => { if ($('scopec')) draw($('scopec'), cur, eye, when, { loupe, flip }); }; }
     const again = () => { const y = root.scrollTop, x = $('spick').scrollLeft; render(root, head); Missions.wire(); root.scrollTop = y; $('spick').scrollLeft = x; };
     root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pick(b.dataset.m); again(); }); root.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { eye = +b.dataset.eye; again(); });
-    if ($('sl')) $('sl').onclick = () => { loupe = !loupe; again(); }; if ($('sf')) $('sf').onclick = () => { flip = !flip; again(); }; if ($('sp')) $('sp').onclick = () => { photo = !photo; again(); };
+    if ($('sl')) $('sl').onclick = () => { loupe = !loupe; again(); }; if ($('sf')) $('sf').onclick = () => { flip = !flip; again(); };
     const on = root.querySelector('[data-m][aria-pressed=true]'), sp = $('spick'); sp.scrollLeft = on.offsetLeft - sp.offsetLeft - sp.clientWidth / 2 + on.clientWidth / 2;
   }
   return { render, pick, draw, has: id => LIST.includes(id), mag, field };

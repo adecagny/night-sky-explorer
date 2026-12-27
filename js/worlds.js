@@ -1,6 +1,6 @@
 // Solar system: live orbit map, turning globes, facts and small experiments.
 const Worlds = (() => {
-  const root = $('v-worlds'); let cur = 'Saturn', date = new Date(), playing = false, spin = 0, last = 0, spots = [], earth = null, built = false, trip = false, fast = false;
+  const root = $('v-worlds'); let cur = 'Saturn', date = new Date(), playing = false, spin = 0, last = 0, spots = [], earth = null, built = false, trip = false, fast = false, tab = 'P'; // tab: planets, deep sky, explorations
   const W = id => WORLDS.find(w => w.id === id), RING = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
   const TILT = { Sun: 7, Mercury: 0, Venus: 3, Earth: 23, Moon: 7, Mars: 25, Jupiter: 3, Saturn: 27, Uranus: 98, Neptune: 28, Pluto: 60 };
 
@@ -117,9 +117,12 @@ const Worlds = (() => {
 
   // ---- page
   function distNow(id) { if (W(id).lt) return T(W(id).lt); if (id === 'Earth') return ''; return Sky.lightTime(A.Equator(id, A.MakeTime(new Date()), observer(), false, true).dist); }
+  const head = () => `<div class="tabs" role="group">${['P', 'D', 'X'].map(k => `<button data-wt="${k}" aria-pressed="${k === tab}">${T('w' + k)}</button>`).join('')}</div>`;
+  const wire = () => root.querySelectorAll('[data-wt]').forEach(b => b.onclick = () => { tab = b.dataset.wt; playing = false; render(); root.scrollTop = 0; });
   function render() {
+    if (tab !== 'P') { playing = false; Explore[tab === 'D' ? 'deep' : 'trips'](root, head()); wire(); return; }
     if (!built) { buildOrbits(); built = true; }
-    root.innerHTML = `<div class="wrap"><canvas id="orbits"></canvas><div class="row orow"><button class="chip" id="oplay"></button><input type="date" id="odate" min="1900-01-01" max="2100-12-31" aria-label="${T('date')}"><button class="chip" id="otoday">${T('today')}</button></div>
+    root.innerHTML = `<div class="wrap">${head()}<canvas id="orbits"></canvas><div class="row orow"><button class="chip" id="oplay"></button><input type="date" id="odate" min="1900-01-01" max="2100-12-31" aria-label="${T('date')}"><button class="chip" id="otoday">${T('today')}</button></div>
     <div class="row orow" style="margin-top:8px"><button class="chip" id="otrip" aria-pressed="${trip}">${T('follow')}</button>${trip ? '' : `<button class="chip" id="ospeed" aria-label="${T('speed')}"></button>`}</div>
     ${trip ? `<div id="ofacts"><input type="range" id="oslide" min="0" max="${Math.floor((Date.now() - LAUNCH) / DAY)}" aria-label="${T('trip')}"><div id="oevents">${TRIP.map((e, i) => `<button class="chip" data-e="${i}"><i style="background:${PCOL['Voyager ' + e[1]]}"></i>${T(e[2])}</button>`).join('')}</div><p id="omsg" role="status"></p>${[1, 2].map(n => `<p class="small"><i style="background:${PCOL['Voyager ' + n]}"></i><b>Voyager ${n}</b> <span id="od${n}"></span></p>`).join('')}</div>` : ''}<p class="soft small" style="text-align:center;margin-top:6px">${T(trip ? 'tripnote' : 'orbitnote')}</p>
     <div id="picker">${WORLDS.map(w => `<button data-w="${w.id}"><i style="background:${w.c}"></i>${T(w.n)}</button>`).join('')}</div><div id="world"></div></div>`;
@@ -128,7 +131,7 @@ const Worlds = (() => {
     $('otrip').onclick = () => setTrip(!trip); if ($('ospeed')) $('ospeed').onclick = () => { fast = !fast; label(); };
     if (trip) { $('oslide').oninput = e => setDate(LAUNCH + e.target.value * DAY); root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => setDate(day0(TRIP[b.dataset.e][0]))); }
     $('orbits').onclick = e => { const b = $('orbits').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, s = spots.map(s => [s[0], Math.hypot(s[1] - x, s[2] - y)]).sort((a, b) => a[1] - b[1])[0]; if (s && s[1] < 34) pick(s[0], false); };
-    root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => pick(b.dataset.w, false)); label(); pick(cur, false);
+    root.querySelectorAll('[data-w]').forEach(b => b.onclick = () => pick(b.dataset.w, false)); label(); wire(); pick(cur, false);
   }
   const label = () => { if ($('oplay')) $('oplay').textContent = T(playing ? 'pause' : 'play'); if ($('ospeed')) $('ospeed').textContent = T(fast ? 'fast' : 'slow'); };
   function pick(id, scroll = true) {
@@ -140,8 +143,7 @@ const Worlds = (() => {
     <dl>${row('width', w.w && nf(w.w) + ' km')}${row('dayl', w.day && T(w.day))}${row('year', yr)}${row('temp', w.temp && T(w.temp))}${row('moons', w.m !== undefined && w.m !== null ? String(w.m) : '')}${row('launch', w.launch && T(w.launch))}${row('visits', w.visits && w.visits.map(v => `${wname(v[0])} ${v[1]}`).join('<br>'))}${row('inter', w.inter)}${row('far', w.far && T(w.far))}${row('light', distNow(id))}</dl>
     ${w.probe && !trip ? `<button class="big" id="wtrip" style="margin-top:18px">${T('seetrip')}</button>` : ''}<h3>${T('facts')}</h3><ul class="facts">${w.f.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>
     ${w.g && id !== 'Earth' ? `<div class="toy"><div><p>${T('jump')}</p><p class="num">${w.g < .1 ? nf(.3 / w.g, 1) + ' m' : .3 / w.g >= 1 ? nf(.3 / w.g, 1) + ' m' : nf(30 / w.g) + ' cm'}</p></div>${id !== 'Moon' ? `<div><p>${T('age')}</p><div class="step"><button id="am" aria-label="−">−</button><output id="av"></output><button id="ap" aria-label="+">+</button></div></div><div><p>${T('agethere')}</p><p class="num" id="at"></p></div>` : ''}</div>` : ''}
-    ${w.w && id !== 'Earth' ? `<h3>${T('size')}</h3><canvas id="sizec"></canvas>` : ''}${PHOTOS[id] ? `<h3>${T('realphoto')}</h3><img class="photo" loading="lazy" src="photos/${PHOTOS[id][0]}.webp" alt="${esc(T(PHOTOS[id][1]))}"><p style="margin-top:8px">${esc(T(PHOTOS[id][1]))}</p>` : ''}<h3>${T('album')}</h3><div id="album">${ALBUM.map(([k, n]) => `<button data-p="${k}"><img loading="lazy" src="photos/${PHOTOS[k][0]}.webp" alt="">${T(n)}</button>`).join('')}</div><p class="soft small" style="margin-top:18px">${T('drawn')}</p>`;
-    root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => photoSheet(b.dataset.p, T(ALBUM.find(a => a[0] === b.dataset.p)[1])));
+    ${w.w && id !== 'Earth' ? `<h3>${T('size')}</h3><canvas id="sizec"></canvas>` : ''}${PHOTOS[id] ? `<h3>${T('realphoto')}</h3><img class="photo" loading="lazy" src="photos/${PHOTOS[id][0]}.webp" alt="${esc(T(PHOTOS[id][1]))}"><p style="margin-top:8px">${esc(T(PHOTOS[id][1]))}</p>` : ''}<p class="soft small" style="margin-top:18px">${T('drawn')}</p>`;
     if ($('wtrip')) $('wtrip').onclick = () => setTrip(true);
     if ($('av')) { const a = () => { $('av').textContent = S.age; const v = S.age / w.y; $('at').textContent = `${nf(v, v < 1 ? 2 : 1)} ${T('years')}`; }; $('am').onclick = () => { S.age = Math.max(1, S.age - 1); save(); a(); }; $('ap').onclick = () => { S.age = Math.min(110, S.age + 1); save(); a(); }; a(); }
     orbits(); globe(); size(w); if (scroll) $('world').scrollIntoView();
@@ -155,5 +157,5 @@ const Worlds = (() => {
   }
   requestAnimationFrame(frame);
   new ResizeObserver(() => { if (!root.hidden && $('orbits')) { orbits(); globe(); size(W(cur)); } }).observe(root);
-  return { render, pick, probe, probeAt, setEarth(e) { earth = e; }, sphere };
+  return { render, pick(id, scroll) { if (tab !== 'P') { tab = 'P'; render(); } pick(id, scroll); }, trip() { tab = 'P'; setTrip(true); }, probe, probeAt, setEarth(e) { earth = e; }, sphere };
 })();

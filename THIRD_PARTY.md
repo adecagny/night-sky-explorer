@@ -45,7 +45,7 @@ Changes: converted to greyscale WebP; the app tints them and shows them see-thro
 
 ## Photos (photos/)
 
-All are NASA or NASA/ESA Hubble images. Wikimedia Commons lists those taken from there as public domain, except Venus, whose Commons page showed no licence label; it is a NASA/JPL-Caltech Photojournal image. All were cropped, resized and converted to WebP.
+Almost all are NASA images, some made with ESA, CSA or partners; three are CC0 photos by amateur astronomers. Wikimedia Commons lists those taken from there as public domain, except Venus, whose Commons page showed no licence label; it is a NASA/JPL-Caltech Photojournal image. All were cropped, resized and converted to WebP.
 
 | File | Credit |
 |---|---|
@@ -70,10 +70,46 @@ All are NASA or NASA/ESA Hubble images. Wikimedia Commons lists those taken from
 | pillars | NASA, ESA and the Hubble Heritage Team (STScI/AURA) |
 | sombrero | NASA/ESA and The Hubble Heritage Team (STScI/AURA) |
 | whirlpool | NASA and European Space Agency |
+| horsehead | NOAO/AURA/NSF image with NASA/ESA Hubble data (STScI 2001-12) |
+| helix | NASA/JPL-Caltech, Spitzer, GALEX, WISE (PIA15817) |
+| catseye | NASA, ESA, Hubble (STScI 3882) |
+| butterfly | NASA, ESA, Hubble (STScI 2020-31) |
+| carina, casa, deepfield | NASA, ESA, CSA, STScI (James Webb) |
+| lagoon | NASA, ESA, STScI (2018-21) |
+| veil | NASA, ESA, Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration (2007-30) |
+| m82 | NASA/ESA Hubble, from the Chandra site (2006) |
+| antennae, ngc1300 | NASA, ESA, Hubble Heritage Team (STScI 3883 and 3880) |
+| omegacen | NASA, ESA, Hubble SM4 ERO Team (2010-28) |
+| westerlund2 | NASA, ESA, Hubble Heritage Team, 25th anniversary image |
+| m87 | NASA/STScI, from the Chandra site (2001) |
+| blackhole | NASA's Goddard Space Flight Center/Jeremy Schnittman (a computer visualisation) |
+| sgra | NASA, ESA, Chandra, Hubble, Spitzer (2021-053) |
+| beehive, mizar | Giuseppe Donatiello (CC0) |
+| doublecluster | Stephen Rahn (CC0) |
+| voylaunch | NASA (GPN-2003-000002) |
+| io, titan, enceladus | NASA/JPL; ESA/NASA/JPL/University of Arizona; NASA/JPL/Space Science Institute |
+| triton, paledot | NASA/JPL/USGS; NASA/JPL-Caltech (PIA23645) |
+| bootprint, eagle | NASA/Apollo 11 (AS11-40-5877, AS11-44-6642) |
+| hubble | NASA/STS-125 crew |
+| hudf | NASA, ESA (heic0714g) |
+| iss, aurora | NASA (ISS066-E-081311, ISS023-E-58455) |
+| saturntop | NASA/JPL-Caltech/Space Science Institute, Cassini images of 10 October 2013 |
+| plutomtn, arrokoth | NASA/Johns Hopkins APL/Southwest Research Institute |
+| perseverance, ingenuity | NASA/JPL-Caltech/MSSS (PIA24542) |
+| marssunset | NASA/JPL-Caltech/MSSS/Texas A&M University (PIA19400) |
+| jpole | NASA/JPL-Caltech/SwRI/MSSS, JunoCam (PIA21641) |
+| jclouds | NASA/JPL-Caltech/SwRI/MSSS/Gerald Eichstädt/Seán Doran |
+| webbmirror | NASA/Goddard |
+| dimorphos | NASA/Johns Hopkins APL |
+| earthset, moonearth | NASA/Artemis II crew (art002e021201, art002e015228), processed by Simeon Schmauß |
 
 ## Facts
 
 Checked in December 2026 against NASA Science planet pages, Wikipedia, the International Meteor Organization's 2027 calendar and Stellarium's sky culture guide (constellation stories, retold in our own words).
+
+### Deep sky and Explorations
+
+Checked on 27 December 2026 with the Wikipedia article of each object or mission, the official NASA/ESA text of each photo, and these NASA pages: Butterfly Nebula and Lagoon Nebula distances (science.nasa.gov, nasa.gov), Antennae Galaxies (ESA/Hubble gives 45 to 75 million light-years, NASA 62), Sagittarius A* and M87 (jpl.nasa.gov), black hole visualisation (svs.gsfc.nasa.gov/13326), Mars sunset (PIA19400), Voyager 1 at one light-day (NASA news release, November 2026), Artemis II (NASA news releases, April 2026). Mission status lines carry a date: update them from time to time.
 
 ## Training camp: curriculum and facts
 

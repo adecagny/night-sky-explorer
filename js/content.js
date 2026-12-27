@@ -43,7 +43,7 @@ const UI = {
   fieldis: ['The circle is about', 'Le cercle mesure environ'], moonis: ['The Moon is half a degree wide.', 'La Lune fait un demi-degré de large.'],
   loupe: ['Closer look 4×', 'Vue de près 4×'], flipped: ['Upside down', "À l'envers"], photo: ['Photo from space', "Photo de l'espace"], inscope: ['In my telescope', 'Dans mon télescope'],
   scopesmall: ['Your eye sees finer details than this screen: tap “Closer look” to see them. This telescope turns the picture upside down. Planets and bright stars are in their real places; faint stars and clouds are drawn by hand.', "Ton œil voit des détails plus fins que cet écran : touche « Vue de près » pour les voir. Ce télescope montre l'image à l'envers. Les planètes et les étoiles brillantes sont à leur vraie place ; les étoiles faibles et les nuages sont dessinés à la main."],
-  realphoto: ['Real photo', 'Vraie photo'], album: ['Space album', "Album de l'espace"],
+  realphoto: ['Real photo', 'Vraie photo'],
   mtitle: ["Tonight's missions", 'Missions de ce soir'], sunwarn: ['Never point a telescope or binoculars at the Sun. It can blind you in an instant.', 'Ne pointe jamais un télescope ou des jumelles vers le Soleil. Tu peux perdre la vue en un instant.'],
   adult: ['Go out with an adult. Let your eyes get used to the dark for 20 minutes.', "Sors avec un adulte. Laisse tes yeux s'habituer au noir pendant 20 minutes."],
   evening: ['Best this evening', 'À voir ce soir'], late: ['Only late at night', 'Seulement tard dans la nuit'], notup: ['Not up tonight', 'Pas visible ce soir'],
