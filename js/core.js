@@ -2,9 +2,54 @@
 const A = Astronomy, RAD = Math.PI / 180, $ = id => document.getElementById(id);
 const KEY = 'night-sky-explorer-v1', SOLO = window.top === window.self; // SOLO: opened as its own page, where GPS and motion are allowed
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const S = Object.assign({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false, best: {}, seen: {}, camp: { l: {}, x: {}, o: {} } }, load());
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } paintRank(); }
+const defaults = () => ({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false, best: {}, seen: {}, deep: [], paid: [], camp: { l: {}, x: {}, o: {} } });
+let savedState; // the stored text this tab last read or wrote; undefined when storage could not be read
+const S = Object.assign(defaults(), load());
+let cleanState = JSON.stringify(S); // S as it was at that moment, to tell whether this tab holds unsaved changes
+function load() {
+  try { savedState = localStorage.getItem(KEY); } catch { return {}; }
+  try { return JSON.parse(savedState) || {}; } catch {
+    // Unreadable progress must not block saving for ever: set it aside and start again.
+    try { localStorage.setItem(KEY + '-broken', savedState); } catch { }
+    return {};
+  }
+}
+// Put S back to a JSON snapshot, keeping the same object
+function restore(json) {
+  const data = Object.assign(defaults(), JSON.parse(json));
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, data);
+}
+// Take over progress saved by another tab, unless this tab has unsaved changes. True when S changed.
+function sync() {
+  try {
+    const stored = localStorage.getItem(KEY);
+    if (stored === null || stored === savedState || JSON.stringify(S) !== cleanState) return false;
+    restore(stored); savedState = stored; cleanState = JSON.stringify(S);
+    return true;
+  } catch { return false; }
+}
+function notify(message) { $('noticet').textContent = message; $('notice').hidden = false; }
+const warned = new Set();
+const warnOnce = (message, kind) => { if (!warned.has(kind)) { warned.add(kind); notify(message); } };
+// Never replace another tab's newer logbook with a stale snapshot. On failure, report(message, kind) tells the user.
+function save(report = warnOnce) {
+  paintRank();
+  try {
+    const stored = localStorage.getItem(KEY);
+    if (stored !== null && stored !== savedState) {
+      report(T(['Another tab changed your progress. Copy your notes and reload.', 'Progression modifiée dans un autre onglet. Copie tes notes et recharge la page.']), 'conflict');
+      return false;
+    }
+    const data = JSON.stringify(S);
+    localStorage.setItem(KEY, data);
+    savedState = cleanState = data;
+    return true;
+  } catch {
+    report(T(['Save failed. Copy your notes and check browser storage.', 'Enregistrement impossible. Copie tes notes et vérifie le stockage du navigateur.']), 'storage');
+    return false;
+  }
+}
 const T = p => Array.isArray(p) ? p[S.lang] : UI[p][S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const nf = (n, d = 0) => n.toLocaleString(S.lang ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d });
@@ -23,6 +68,11 @@ const altaz = (body, date, obs = observer()) => { const t = A.MakeTime(date), e 
 const sunAlt = date => altaz('Sun', date).altitude;
 // Dark hours of the night that starts at this noon, sampled every 10 minutes
 function darkness(noon, limit = -8) { const o = []; for (let m = 0; m <= 1440; m += 10) { const d = new Date(+noon + m * 6e4); if (sunAlt(d) < limit) o.push(d); } return o; }
+function planningNoon(now) {
+  const noon = noonBefore(now);
+  if (now - noon < 12 * 36e5 || darkness(noon, -4).some(d => d >= now)) return noon;
+  return noonBefore(new Date(+noon + 30 * 36e5));
+}
 function tonightDate() { const n = noonBefore(new Date()), k = darkness(n, -12), now = new Date(); if (!k.length) return new Date(+n + 12 * 36e5); return now > k[0] && now < k[k.length - 1] ? now : (now >= k[k.length - 1] ? (darkness(new Date(+n + 864e5), -12)[0] || now) : k[0]); }
 const dirName = az => T(DIRS[Math.round(az / 45) % 8]);
 const wname = id => T(WORLDS.find(w => w.id === id).n);
