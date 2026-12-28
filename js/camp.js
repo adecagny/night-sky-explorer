@@ -12,7 +12,9 @@ const Camp = (() => {
     const left = c.ls.find(l => !st().l[l.id]);
     root.innerHTML = `<div class="wrap" style="--k:${c.c}">${top(T('ctitle'))}<h2 style="font-size:32px;margin-top:8px">${T(c.n)}</h2>${bear(c.id, c.c)}
     <div class="steps">${c.ls.map((l, i) => `<button data-l="${i}" class="${st().l[l.id] ? 'ok' : l === left ? 'now' : ''}"><i>${st().l[l.id] ? '✓' : i + 1}</i><b>${T(l.n)}</b></button>`).join('')}</div>
-    <div class="outb"><h3 style="margin:0 0 6px">${T('outside')}</h3><p>${esc(T(c.out))}</p><button class="ghost" id="od" ${st().o[c.id] ? 'disabled' : ''}>${T(st().o[c.id] ? 'done' : 'didit')}</button></div>
+    <div class="outb"><h3 style="margin:0 0 6px">${T('outside')}</h3><p>${esc(c === CAMP[0] && place().lat < 0
+      ? T(['Face south. Count fists from the horizon to the south celestial pole, about one per ten degrees of latitude.', 'Regarde vers le sud. Compte les poings entre l’horizon et le pôle céleste sud, un par dix degrés de latitude.'])
+      : T(c.out))}</p><button class="ghost" id="od" ${st().o[c.id] ? 'disabled' : ''}>${T(st().o[c.id] ? 'done' : 'didit')}</button></div>
     <h3>${T('exam')}</h3><p class="soft">${T('exnote')}${st().x[c.id] !== undefined ? ` <b>${st().x[c.id]}/8</b>` : ''}</p><button class="${left ? 'ghost' : 'big'}" id="ex" style="width:100%;margin-top:10px">${T('startex')}</button>${passed(c.id) ? diploma(c) : ''}</div>`;
     $('bk').onclick = () => go(null); $('ex').onclick = () => exam(c); root.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go({ t: c.id, l: +b.dataset.l }));
     $('od').onclick = () => { st().o[c.id] = 1; gain(30); const y = root.scrollTop; render(); root.scrollTop = y; };

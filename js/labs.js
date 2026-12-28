@@ -24,7 +24,7 @@ const LABS = (() => {
   const lat10 = () => Math.abs(place().lat);
   L.fists = { h: .72, sliders: [{ min: 0, max: 9, step: .5, v: 1 }], say: v => `${nf(v[0], 1)} ${T(v[0] > 1 ? ['fists', 'poings'] : ['fist', 'poing'])} = ${nf(v[0] * 10)}°`,
     goals: [{ t: ['The orange star is 40° high. How many fists?', "L'étoile orange est à 40° de hauteur. Combien de poings ?"], ok: v => v[0] === 4, hint: ['One fist is 10°.', 'Un poing fait 10°.'] },
-    { t: () => T([`The North Star is as high as your latitude. ${place().name}: ${nf(lat10())}°. How many fists?`, `L'étoile Polaire est aussi haute que ta latitude. ${place().name} : ${nf(lat10())}°. Combien de poings ?`]), ok: v => Math.abs(v[0] * 10 - lat10()) <= 3.1, hint: ['Divide the latitude by 10.', 'Divise la latitude par 10.'] }],
+    { t: () => T([`${place().lat < 0 ? 'The North Star is below the horizon. Measure the south celestial pole.' : 'Measure the north celestial pole.'} ${place().name}: ${nf(lat10())}°. How many fists?`, `${place().lat < 0 ? 'La Polaire est sous l’horizon. Mesure le pôle céleste sud.' : 'Mesure le pôle céleste nord.'} ${place().name} : ${nf(lat10())}°. Combien de poings ?`]), ok: v => Math.abs(v[0] * 10 - lat10()) <= 3.1, hint: ['Divide the latitude by 10.', 'Divise la latitude par 10.'] }],
     draw(g, w, h, v, k) {
       bg(g, w, h); stars(g, w, h * .8, 40, 11); const x = w * .14, y = h * .87, R = Math.min(w * .78, h * .8), a = -(k ? lat10() : 40) * RAD; g.fillStyle = '#0d3742'; g.fillRect(0, y, w, h - y);
       for (let i = 0; i < Math.ceil(v[0]); i++) { const f = Math.min(1, v[0] - i), a0 = -i * 10 * RAD, a1 = -(i + f) * 10 * RAD; g.fillStyle = i % 2 ? '#e8b48c' : '#f3c9a4'; g.beginPath(); g.arc(x, y, R * .8, a0, a1, true); g.arc(x, y, R * .62, a1, a0); g.fill(); }

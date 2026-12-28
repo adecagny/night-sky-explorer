@@ -2,9 +2,34 @@
 const A = Astronomy, RAD = Math.PI / 180, $ = id => document.getElementById(id);
 const KEY = 'night-sky-explorer-v1', SOLO = window.top === window.self; // SOLO: opened as its own page, where GPS and motion are allowed
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let savedState;
 const S = Object.assign({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false, best: {}, seen: {}, camp: { l: {}, x: {}, o: {} } }, load());
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } paintRank(); }
+function load() {
+  try {
+    savedState = localStorage.getItem(KEY);
+    return JSON.parse(savedState) || {};
+  } catch {
+    savedState = undefined;
+    return {};
+  }
+}
+// Never replace another tab's newer logbook with a stale snapshot.
+function save() {
+  paintRank();
+  try {
+    if (localStorage.getItem(KEY) !== savedState) {
+      alert(T(['Another tab changed your progress. Copy your notes and reload.', 'Progression modifiée dans un autre onglet. Copie tes notes et recharge la page.']));
+      return false;
+    }
+    const data = JSON.stringify(S);
+    localStorage.setItem(KEY, data);
+    savedState = data;
+    return true;
+  } catch {
+    alert(T(['Save failed. Copy your notes and check browser storage.', 'Enregistrement impossible. Copie tes notes et vérifie le stockage du navigateur.']));
+    return false;
+  }
+}
 const T = p => Array.isArray(p) ? p[S.lang] : UI[p][S.lang];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const nf = (n, d = 0) => n.toLocaleString(S.lang ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d });
@@ -23,6 +48,11 @@ const altaz = (body, date, obs = observer()) => { const t = A.MakeTime(date), e 
 const sunAlt = date => altaz('Sun', date).altitude;
 // Dark hours of the night that starts at this noon, sampled every 10 minutes
 function darkness(noon, limit = -8) { const o = []; for (let m = 0; m <= 1440; m += 10) { const d = new Date(+noon + m * 6e4); if (sunAlt(d) < limit) o.push(d); } return o; }
+function planningNoon(now) {
+  const noon = noonBefore(now);
+  if (now - noon < 12 * 36e5 || darkness(noon, -4).some(d => d >= now)) return noon;
+  return noonBefore(new Date(+noon + 30 * 36e5));
+}
 function tonightDate() { const n = noonBefore(new Date()), k = darkness(n, -12), now = new Date(); if (!k.length) return new Date(+n + 12 * 36e5); return now > k[0] && now < k[k.length - 1] ? now : (now >= k[k.length - 1] ? (darkness(new Date(+n + 864e5), -12)[0] || now) : k[0]); }
 const dirName = az => T(DIRS[Math.round(az / 45) % 8]);
 const wname = id => T(WORLDS.find(w => w.id === id).n);
