@@ -3,8 +3,8 @@ const Missions = (() => {
   const root = $('v-missions'); let tab = 'T';
   const head = () => `<div class="tabs" role="group">${['T', 'C', 'S'].map(k => `<button data-tab="${k}" aria-pressed="${k === tab}">${T('tab' + k)}</button>`).join('')}</div>`;
   const wire = () => root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); root.scrollTop = 0; });
-  function plan() {
-    const now = new Date(), noon = planningNoon(now), dark = darkness(noon).filter(d => d >= +now - 6e5), o = observer(), hour = d => (d - noon) / 36e5; // hours after noon
+  function plan(now = new Date(), noon = planningNoon(now)) {
+    const dark = darkness(noon).filter(d => d >= +now - 6e5), o = observer(), hour = d => (d - noon) / 36e5; // hours after noon
     return MISSIONS.map(m => {
       const lim = m.id === 'Venus' ? darkness(noon, -4).filter(d => d >= +now - 6e5) : dark; let ev = null, la = null;
       for (const d of lim) {
@@ -30,41 +30,34 @@ const Missions = (() => {
   }
   function render() {
     if (tab !== 'T') { (tab === 'C' ? Calendar : Scope).render(root, head()); wire(); return; }
-    const L = plan(), seen = id => S.log.some(l => l.id === id), heads = ['evening', 'late', 'notup'];
+    const now = new Date(), noon = planningNoon(now), L = plan(now, noon), seen = id => S.log.some(l => l.id === id), heads = ['evening', 'late', 'notup'];
     const item = (p, i) => {
       const m = p.m, x = p.at; let extra = '';
       if (m.id === 'Moon' && p.st < 2) extra = ` · ${Math.round(A.Illumination('Moon', A.MakeTime(x.d)).phase_fraction * 100)}% ${T('lit')}`;
       if (m.id === 'Saturn' && p.st < 2) extra = `<br><span class="soft small">${T('rings')} ${nf(Math.abs(A.Illumination('Saturn', A.MakeTime(x.d)).ring_tilt))}°.</span>`;
       return `<article class="mis ${p.st === 2 ? 'off' : ''}"><canvas class="ic" data-i="${i}"></canvas><div><h4>${T(m.n)}</h4><p class="soft small">${T(m.e)} · ${m.p} ${T('points')}${seen(m.id) ? ` · ${T('seen')}` : ''}</p>${p.st < 2 ? `<p class="when">${T('best')} ${hm(x.d)} · ${dirName(x.az)}, ${Math.round(x.alt)}°${extra}</p>` : ''}${p.st < 2 ? `<p>${esc(T(m.d))}</p>` : ''}${m.id === 'Jupiter' && p.st < 2 ? `<canvas class="live" data-j="${i}" role="img" aria-label="${T('moonsnow')}"></canvas><p class="soft small">${T('moonsnow')}. ${T('flip')}</p>` : ''}${p.st < 2 ? `<div class="acts"><button class="ghost" data-show="${i}">${T('show')}</button>${Scope.has(m.id) ? `<button class="ghost" data-sc="${m.id}">${T('inscope')}</button>` : ''}<button class="ghost" data-saw="${i}">${T('saw')}</button></div>` : ''}</div></article>`;
     };
-    root.innerHTML = `<div class="wrap">${head()}<h2 style="font-size:34px">${T('mtitle')}</h2><p class="soft">${esc(place().name)}, ${esc(fmt(noonBefore(new Date()), { weekday: 'long', day: 'numeric', month: 'long' }))}</p><p class="warn">${T('sunwarn')}</p><p>${T('adult')}</p>${heads.map((k, s) => { const r = L.map((p, i) => [p, i]).filter(([p]) => p.st === s); if (s < 2) r.sort((a, b) => (b[0].m.b || 0) - (a[0].m.b || 0) || b[0].at.alt - a[0].at.alt); return r.length ? `<h3>${T(k)}</h3>${r.map(([p, i]) => item(p, i)).join('')}` : ''; }).join('')}
+    root.innerHTML = `<div class="wrap">${head()}<h2 style="font-size:34px">${T('mtitle')}</h2><p class="soft">${esc(place().name)}, ${esc(fmt(noon, { weekday: 'long', day: 'numeric', month: 'long' }))}</p><p class="warn">${T('sunwarn')}</p><p>${T('adult')}</p>${heads.map((k, s) => { const r = L.map((p, i) => [p, i]).filter(([p]) => p.st === s); if (s < 2) r.sort((a, b) => (b[0].m.b || 0) - (a[0].m.b || 0) || b[0].at.alt - a[0].at.alt); return r.length ? `<h3>${T(k)}</h3>${r.map(([p, i]) => item(p, i)).join('')}` : ''; }).join('')}
     <h3>${T('logbook')}</h3>${S.log.length ? `<ul class="log">${S.log.map((l, i) => { const m = MISSIONS.find(m => m.id === l.id); return `<li><div class="row"><b style="flex:1">${T(m.n)}</b><button class="soft small" data-del="${i}">${T('remove')}</button></div><span class="soft small">${esc(fmt(new Date(l.t), { timeZone: l.tz || place().tz, day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }))} · ${esc(l.p)}</span>${l.n ? `<p>${esc(l.n)}</p>` : ''}</li>`; }).reverse().join('')}</ul><button class="ghost" id="cp">${T('copy')}</button>` : `<p class="soft">${T('empty')}</p>`}<p class="soft small" style="margin-top:22px">${T('stored')} ${T('flat')}</p></div>`;
     wire(); root.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { Scope.pick(b.dataset.sc); tab = 'S'; render(); root.scrollTop = 0; });
     root.querySelectorAll('canvas.ic').forEach(c => icon(c, L[c.dataset.i])); root.querySelectorAll('[data-j]').forEach(c => moonsPic(c, L[c.dataset.j].at.d));
     root.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const p = L[b.dataset.show]; show('sky'); Sky.goTo({ kind: p.m.b ? 'body' : 'deep', id: p.m.id }, p.at.d); });
     root.querySelectorAll('[data-saw]').forEach(b => b.onclick = () => sawIt(L[b.dataset.saw].m));
-    root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.log.splice(+b.dataset.del, 1); save(); keep(render); });
+    root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const before = JSON.stringify(S); S.log.splice(+b.dataset.del, 1); if (!save(notify)) restore(before); keep(render); });
     if ($('cp')) $('cp').onclick = async () => { const t = S.log.map(l => `${fmt(new Date(l.t), { timeZone: l.tz || place().tz, dateStyle: 'medium', timeStyle: 'short' })} – ${T(MISSIONS.find(m => m.id === l.id).n)} – ${l.p}${l.n ? `: ${l.n}` : ''}`).join('\n'); try { await navigator.clipboard.writeText(t); $('cp').textContent = T('copied'); } catch { sheet(`<h2>${T('logbook')}</h2><textarea rows="8" readonly></textarea><button class="ghost" data-close style="margin-top:10px">${T('close')}</button>`).querySelector('textarea').value = t; } };
   }
   const keep = f => { const y = root.scrollTop; f(); root.scrollTop = y; };
   function sawIt(m) {
-    const d = sheet(`<h2></h2><label for="ln">${T('note')}</label><textarea id="ln" rows="3" maxlength="400"></textarea><button class="big" id="ls" style="margin-top:12px">${T('save')}</button><button class="ghost" data-close style="width:100%;margin-top:8px">${T('cancel')}</button>`); d.querySelector('h2').textContent = T(m.n);
+    const d = sheet(`<h2></h2><label for="ln">${T('note')}</label><textarea id="ln" rows="3" maxlength="400"></textarea><p id="lm" class="fail" role="status"></p><button class="big" id="ls" style="margin-top:12px">${T('save')}</button><button class="ghost" data-close style="width:100%;margin-top:8px">${T('cancel')}</button>`); d.querySelector('h2').textContent = T(m.n);
     $('ls').onclick = () => {
+      const before = JSON.stringify(S);
       const fresh = !S.log.some(l => l.id === m.id) && !(S.paid || []).includes(m.id);
       S.log.push({ id: m.id, t: Date.now(), p: place().name, tz: place().tz || Intl.DateTimeFormat().resolvedOptions().timeZone, n: $('ln').value.trim() });
       if (fresh) {
         (S.paid = S.paid || []).push(m.id);
         S.xp += m.p;
       }
-      if (!save()) {
-        S.log.pop();
-        if (fresh) {
-          S.paid.pop();
-          S.xp -= m.p;
-          paintRank();
-        }
-        return;
-      }
+      if (!save(message => { $('lm').textContent = message; })) { restore(before); paintRank(); return; }
       badge('first'); if (m.id === 'M31') badge('deep'); d.close(); keep(render); };
   }
   return { render, plan, moonsPic, wire };

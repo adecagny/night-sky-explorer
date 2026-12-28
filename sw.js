@@ -9,8 +9,18 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => {
   ]);
 })); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const key of await caches.keys()) {
-    if (/^night-sky-v[0-9]+$/.test(key) && key !== C) await caches.delete(key);
+  const current = await caches.open(C), version = key => +key.slice(11);
+  const old = (await caches.keys()).filter(key => /^night-sky-v[0-9]+$/.test(key) && key !== C).sort((a, b) => version(b) - version(a));
+  for (const key of old) {
+    try { // keep photos that this release could not download
+      const previous = await caches.open(key);
+      for (const file of FILES.filter(f => f.startsWith('photos/'))) {
+        if (await current.match(file)) continue;
+        const photo = await previous.match(file);
+        if (photo) await current.put(file, photo);
+      }
+      await caches.delete(key);
+    } catch { } // could not copy: leave the old cache for the next update
   }
   await self.clients.claim();
 })()));

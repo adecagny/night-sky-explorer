@@ -201,6 +201,8 @@ const Sky = (() => {
     const gb = $('gpsb'); if (gb) gb.onclick = () => { $('gpsm').textContent = '…'; navigator.geolocation.getCurrentPosition(p => { S.gps = [Math.round(p.coords.latitude * 100) / 100, Math.round(p.coords.longitude * 100) / 100]; save(); d.close(); placeChanged(); }, () => $('gpsm').textContent = T('gpsfail'), { timeout: 12000, maximumAge: 6e5 }); };
   };
   function placeChanged() { words(); setTime(live ? new Date() : tonightDate(), live); }
+  // Show the place and pictures setting taken over from another tab
+  function follow(moved) { paintArt(); if (S.art) loadArt(); if (moved && rot) placeChanged(); }
   function words() { $('placeb').textContent = place().name; }
   new ResizeObserver(req).observe(c);
   setInterval(() => { if (live && !$('v-sky').hidden && !document.hidden) setTime(new Date(), true); }, 20000);
@@ -213,5 +215,5 @@ const Sky = (() => {
     if (pend) goTo(...pend);
   }
   function goTo(o, date) { if (!D) { pend = [o, date]; return; } if (date) setTime(date); select(o, true); }
-  return { setData, open, draw, redraw: req, goTo, relabel() { words(); if (rot) update(); }, drawMoon, get data() { return D; }, conName, lightTime, _t: { cam, get objs() { return objs; }, setTime, enuAltAz, get hits() { return hits; } } };
+  return { setData, open, follow, draw, redraw: req, goTo, relabel() { words(); if (rot) update(); }, drawMoon, get data() { return D; }, conName, lightTime, _t: { cam, get objs() { return objs; }, setTime, enuAltAz, get hits() { return hits; } } };
 })();

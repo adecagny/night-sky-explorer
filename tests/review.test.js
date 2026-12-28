@@ -4,10 +4,10 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 
 function session(localStorage) {
+  const element = { addEventListener() {} };
   const context = vm.createContext({
     localStorage, Astronomy: {}, window: {}, matchMedia: () => ({ matches: false }),
-    document: { getElementById: () => ({ addEventListener() {} }) }, alert() {},
-    CITIES: [['London', 51, 0, 'Europe/London']], UI: { points: ['points'] }
+    document: { getElementById: () => element },     CITIES: [['London', 51, 0, 'Europe/London']], UI: { points: ['points'] }
   });
   vm.runInContext(fs.readFileSync('js/core.js', 'utf8'), context);
   return code => vm.runInContext(code, context);
@@ -20,6 +20,48 @@ test('a stale tab cannot erase a newer observation', () => {
   first("S.log.push({id: 'M31'}); save()");
   assert.equal(second('save()'), false);
   assert.equal(session(store)('S.log[0].id'), 'M31');
+});
+
+test('an idle tab takes over newer progress and can then save', () => {
+  const storage = new Map();
+  const store = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+  const first = session(store), second = session(store);
+  first('S.lang = 1; save()');
+  assert.equal(second('sync()'), true);
+  second('gain(10)');
+  assert.deepEqual(JSON.parse(session(store)('JSON.stringify([S.lang, S.xp])')), [1, 10]);
+});
+
+test('every saved field has a default, so start-up never looks like an unsaved change', () => {
+  const known = JSON.parse(session({ getItem: () => null })('JSON.stringify(Object.keys(defaults()))'));
+  for (const file of fs.readdirSync('js')) {
+    for (const [, field] of fs.readFileSync('js/' + file, 'utf8').matchAll(/\bS\.([a-z]+)\b/g)) assert.ok(known.includes(field), file + ': S.' + field);
+  }
+});
+
+test('a tab with unsaved changes keeps them', () => {
+  const storage = new Map();
+  const store = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+  const first = session(store), second = session(store);
+  first('gain(5)');
+  second('gain(10)');
+  assert.equal(second('sync()'), false);
+  assert.equal(second('S.xp'), 10);
+  assert.equal(session(store)('S.xp'), 5);
+});
+
+test('unreadable progress is set aside and saving still works', () => {
+  const storage = new Map([['night-sky-explorer-v1', '{bad']]);
+  const store = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
+  assert.equal(session(store)('save()'), true);
+  assert.equal(storage.get('night-sky-explorer-v1-broken'), '{bad');
+});
+
+test('blocked storage warns once, but explicit saves always report', () => {
+  const run = session({ getItem() { throw Error('blocked'); } });
+  run('let notices = 0; notify = () => notices++; gain(1); gain(1); save()');
+  assert.equal(run('notices'), 1);
+  assert.equal(run('let told = 0; save(() => told++); save(() => told++); told'), 2);
 });
 
 test('quota errors reach the observation form', () => {
@@ -37,11 +79,14 @@ test('morning planning advances after dawn but keeps active nights', () => {
 test('offline fallback uses only the active release and cleans up owned caches', async () => {
   const handlers = {};
   const removed = [];
+  const kept = new Map();
   const current = {
+    put: async (file, photo) => kept.set(file, photo),
     addAll(files) { for (const file of files) assert.ok(fs.existsSync(file.split('?')[0]), file); },
     add: async () => { throw Error('missing photo'); },
-    match: request => request.url
+    match: async request => request.url || kept.get(request)
   };
+  const previous = { match: async file => file === 'photos/moon.webp' ? 'old moon' : undefined };
   const context = {
     self: {
       registration: { scope: 'https://example.org/' },
@@ -49,7 +94,7 @@ test('offline fallback uses only the active release and cleans up owned caches',
       clients: { claim() {} }, skipWaiting() {}
     },
     caches: {
-      open: async () => current,
+      open: async key => key === 'night-sky-v12' ? current : previous,
       keys: async () => ['night-sky-v11', 'night-sky-v12', 'other'],
       delete: async key => removed.push(key)
     },
@@ -63,6 +108,7 @@ test('offline fallback uses only the active release and cleans up owned caches',
   handlers.activate(event);
   await pending;
   assert.deepEqual(removed, ['night-sky-v11']);
+  assert.deepEqual([...kept], [['photos/moon.webp', 'old moon']]);
   const request = { method: 'GET', url: 'https://example.org/index.html' };
   handlers.fetch({ request, respondWith(p) { pending = p; } });
   assert.equal(await pending, request.url);

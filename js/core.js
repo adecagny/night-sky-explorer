@@ -2,31 +2,51 @@
 const A = Astronomy, RAD = Math.PI / 180, $ = id => document.getElementById(id);
 const KEY = 'night-sky-explorer-v1', SOLO = window.top === window.self; // SOLO: opened as its own page, where GPS and motion are allowed
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let savedState;
-const S = Object.assign({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false, best: {}, seen: {}, camp: { l: {}, x: {}, o: {} } }, load());
+const defaults = () => ({ lang: 0, city: 0, xp: 0, badges: [], worlds: [], spots: 0, log: [], age: 10, gps: null, art: false, best: {}, seen: {}, deep: [], paid: [], camp: { l: {}, x: {}, o: {} } });
+let savedState; // the stored text this tab last read or wrote; undefined when storage could not be read
+const S = Object.assign(defaults(), load());
+let cleanState = JSON.stringify(S); // S as it was at that moment, to tell whether this tab holds unsaved changes
 function load() {
-  try {
-    savedState = localStorage.getItem(KEY);
-    return JSON.parse(savedState) || {};
-  } catch {
-    savedState = undefined;
+  try { savedState = localStorage.getItem(KEY); } catch { return {}; }
+  try { return JSON.parse(savedState) || {}; } catch {
+    // Unreadable progress must not block saving for ever: set it aside and start again.
+    try { localStorage.setItem(KEY + '-broken', savedState); } catch { }
     return {};
   }
 }
-// Never replace another tab's newer logbook with a stale snapshot.
-function save() {
+// Put S back to a JSON snapshot, keeping the same object
+function restore(json) {
+  const data = Object.assign(defaults(), JSON.parse(json));
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, data);
+}
+// Take over progress saved by another tab, unless this tab has unsaved changes. True when S changed.
+function sync() {
+  try {
+    const stored = localStorage.getItem(KEY);
+    if (stored === null || stored === savedState || JSON.stringify(S) !== cleanState) return false;
+    restore(stored); savedState = stored; cleanState = JSON.stringify(S);
+    return true;
+  } catch { return false; }
+}
+function notify(message) { $('noticet').textContent = message; $('notice').hidden = false; }
+const warned = new Set();
+const warnOnce = (message, kind) => { if (!warned.has(kind)) { warned.add(kind); notify(message); } };
+// Never replace another tab's newer logbook with a stale snapshot. On failure, report(message, kind) tells the user.
+function save(report = warnOnce) {
   paintRank();
   try {
-    if (localStorage.getItem(KEY) !== savedState) {
-      alert(T(['Another tab changed your progress. Copy your notes and reload.', 'Progression modifiée dans un autre onglet. Copie tes notes et recharge la page.']));
+    const stored = localStorage.getItem(KEY);
+    if (stored !== null && stored !== savedState) {
+      report(T(['Another tab changed your progress. Copy your notes and reload.', 'Progression modifiée dans un autre onglet. Copie tes notes et recharge la page.']), 'conflict');
       return false;
     }
     const data = JSON.stringify(S);
     localStorage.setItem(KEY, data);
-    savedState = data;
+    savedState = cleanState = data;
     return true;
   } catch {
-    alert(T(['Save failed. Copy your notes and check browser storage.', 'Enregistrement impossible. Copie tes notes et vérifie le stockage du navigateur.']));
+    report(T(['Save failed. Copy your notes and check browser storage.', 'Enregistrement impossible. Copie tes notes et vérifie le stockage du navigateur.']), 'storage');
     return false;
   }
 }
