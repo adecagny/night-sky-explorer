@@ -94,8 +94,8 @@ test('offline fallback uses only the active release and cleans up owned caches',
       clients: { claim() {} }, skipWaiting() {}
     },
     caches: {
-      open: async key => key === 'night-sky-v12' ? current : previous,
-      keys: async () => ['night-sky-v11', 'night-sky-v12', 'other'],
+      open: async key => key === 'night-sky-v13' ? current : previous,
+      keys: async () => ['night-sky-v12', 'night-sky-v13', 'other'],
       delete: async key => removed.push(key)
     },
     fetch: async () => { throw Error('offline'); }
@@ -107,7 +107,7 @@ test('offline fallback uses only the active release and cleans up owned caches',
   await pending;
   handlers.activate(event);
   await pending;
-  assert.deepEqual(removed, ['night-sky-v11']);
+  assert.deepEqual(removed, ['night-sky-v12']);
   assert.deepEqual([...kept], [['photos/moon.webp', 'old moon']]);
   const request = { method: 'GET', url: 'https://example.org/index.html' };
   handlers.fetch({ request, respondWith(p) { pending = p; } });

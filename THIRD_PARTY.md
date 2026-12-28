@@ -109,7 +109,7 @@ Checked in December 2026 against NASA Science planet pages, Wikipedia, the Inter
 
 ### Deep sky and Explorations
 
-Checked on 27 December 2026 with the Wikipedia article of each object or mission, the official NASA/ESA text of each photo, and these NASA pages: Butterfly Nebula and Lagoon Nebula distances (science.nasa.gov, nasa.gov), Antennae Galaxies (ESA/Hubble gives 45 to 75 million light-years, NASA 62), Sagittarius A* and M87 (jpl.nasa.gov), black hole visualisation (svs.gsfc.nasa.gov/13326), Mars sunset (PIA19400), Voyager 1 at one light-day (NASA news release, November 2026), Artemis II (NASA news releases, April 2026). Mission status lines carry a date: update them from time to time.
+The 24 quiz questions added on 28 December 2026 use the same facts. Checked on 27 December 2026 with the Wikipedia article of each object or mission, the official NASA/ESA text of each photo, and these NASA pages: Butterfly Nebula and Lagoon Nebula distances (science.nasa.gov, nasa.gov), Antennae Galaxies (ESA/Hubble gives 45 to 75 million light-years, NASA 62), Sagittarius A* and M87 (jpl.nasa.gov), black hole visualisation (svs.gsfc.nasa.gov/13326), Mars sunset (PIA19400), Voyager 1 at one light-day (NASA news release, November 2026), Artemis II (NASA news releases, April 2026). Mission status lines carry a date: update them from time to time.
 
 ## Training camp: curriculum and facts
 
